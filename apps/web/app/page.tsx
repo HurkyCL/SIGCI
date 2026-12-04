@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { TarjetaEquipo } from '@/components/tablero/TarjetaEquipo';
 import { equiposDentro } from '@/lib/equipos';
 
-const REPOSITORIO = 'https://github.com/HurkyCL/sigci';
+const REPOSITORIO = 'https://github.com/HurkyCL/SIGCI';
 
 function muestraDeEquipos() {
   const demo = generarIncidenteDemo();
