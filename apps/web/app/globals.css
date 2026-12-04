@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+/*
+ * SIGCI · tokens
+ * Metáfora: la pizarra de control de ERA de un puesto de comando.
+ * El rojo NO es color de marca: está reservado para lo crítico.
+ */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-rotulo: 'Barlow Condensed', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  --color-pizarra: #eef1f3;
+  --color-tarjeta: #ffffff;
+  --color-tinta: #1b2836;
+  --color-tinta-2: #556270;
+  --color-tinta-3: #7c8792;
+  --color-linea: #d3dae0;
+  --color-linea-suave: #e4e9ed;
+  --color-marcador: #1f4e8c;
+  --color-marcador-suave: #e3ebf5;
+
+  /* Estados (paleta de estado fija: siempre con ícono + texto) */
+  --color-bien: #0aac23;
+  --color-bien-texto: #006c10;
+  --color-aviso: #fbb315;
+  --color-serio: #f18a59;
+  --color-critico: #dc3c3d;
+  --color-critico-fuerte: #b8292a;
+}
+
+@layer base {
+  html {
+    color: var(--color-tinta);
+    background: var(--color-pizarra);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marcador);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-marcador-suave);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility rotulo {
+  font-family: var(--font-rotulo);
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+/* Tintes de estado para fondos (mezcla con blanco, mantiene el tono) */
+@utility tinte-critico {
+  background: color-mix(in oklab, var(--color-critico) 10%, white);
+}
+@utility tinte-serio {
+  background: color-mix(in oklab, var(--color-serio) 16%, white);
+}
+@utility tinte-aviso {
+  background: color-mix(in oklab, var(--color-aviso) 18%, white);
+}
+@utility tinte-bien {
+  background: color-mix(in oklab, var(--color-bien) 10%, white);
+}
+
+/* Pulso único para emergencias activas: es el único movimiento no solicitado de la app */
+@keyframes pulso-emergencia {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-critico) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-critico) 0%, transparent);
+  }
+}
+
+@utility pulso-emergencia {
+  animation: pulso-emergencia 1.6s ease-in-out infinite;
+}
+
+@media print {
+  html {
+    background: white;
+    font-size: 11pt;
+  }
+}
