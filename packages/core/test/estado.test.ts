@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { evento, generarBitacora, mandoVigente, proyectar, resumir } from '../src';
+import { CILINDRO_EN, catalogo, eventosBase, min } from './fixtures';
+
+describe('proyectar', () => {
+  it('reconstruye el incidente, las unidades y su dotación', () => {
+    const estado = proyectar(eventosBase(), catalogo);
+    expect(estado.incidente?.fase).toBe('activo');
+    expect(estado.unidades).toHaveLength(1);
+    expect(estado.personal.map((p) => p.voluntarioId)).toEqual(['v1', 'v2']);
+    expect(estado.inconsistencias).toEqual([]);
+  });
+
+  it('ordena los eventos aunque lleguen desordenados', () => {
+    const eventos = eventosBase().reverse();
+    const estado = proyectar(eventos, catalogo);
+    expect(estado.incidente).toBeDefined();
+    expect(estado.inconsistencias).toEqual([]);
+  });
+
+  it('aplica solo los eventos hasta el instante indicado', () => {
+    const estado = proyectar(eventosBase(), catalogo, min(2));
+    expect(estado.unidades).toHaveLength(0);
+    expect(estado.sectores).toHaveLength(1);
+  });
+
+  it('registra el traspaso de mando cerrando el anterior', () => {
+    const estado = proyectar(
+      [
+        ...eventosBase(),
+        evento('UNIDAD_LLEGO', min(8), 'recursos', { unidadId: 'u-b3', dotacion: ['v3', 'v4'] }),
+        evento('MANDO_ASUMIDO', min(20), 'comandante', {
+          voluntarioId: 'v3',
+          motivo: 'Llega oficial de mayor rango',
+        }),
+      ],
+      catalogo,
+    );
+    expect(estado.mandos).toHaveLength(2);
+    expect(estado.mandos[0]?.hasta).toBe(min(20));
+    expect(mandoVigente(estado)?.voluntarioId).toBe('v3');
+  });
+
+  it('lleva la cuenta de cilindros y tiempo bajo ERA', () => {
+    const estado = proyectar(
+      [
+        ...eventosBase(),
+        evento('ERA_INGRESO', min(10), 'control_era', {
+          ingresoId: 'i1',
+          voluntarioId: 'v2',
+          equipo: 'E-1',
+          sectorId: 's-int',
+          tarea: 'Ataque interior',
+          cilindro: CILINDRO_EN,
+          presionBar: 300,
+        }),
+        evento('ERA_REPORTE', min(18), 'control_era', { ingresoId: 'i1', presionBar: 240 }),
+        evento('ERA_SALIDA', min(30), 'control_era', { ingresoId: 'i1', presionBar: 150 }),
+      ],
+      catalogo,
+    );
+    const v2 = estado.personal.find((p) => p.voluntarioId === 'v2');
+    expect(v2?.cilindrosUsados).toBe(1);
+    expect(v2?.cilindrosDesdeDescanso).toBe(1);
+    expect(v2?.minutosBajoERA).toBeCloseTo(20, 5);
+    expect(v2?.estado).toBe('en_concentracion');
+    expect(resumir(estado, min(30)).cilindrosConsumidos).toBe(1);
+  });
+
+  it('el descanso reinicia el conteo de cilindros seguidos', () => {
+    const estado = proyectar(
+      [
+        ...eventosBase(),
+        evento('ERA_INGRESO', min(10), 'control_era', {
+          ingresoId: 'i1',
+          voluntarioId: 'v2',
+          equipo: 'E-1',
+          sectorId: 's-int',
+          tarea: 'Ataque',
+          cilindro: CILINDRO_EN,
+          presionBar: 300,
+        }),
+        evento('ERA_SALIDA', min(30), 'control_era', { ingresoId: 'i1', presionBar: 120 }),
+        evento('PERSONAL_ESTADO', min(31), 'recursos', {
+          voluntarioId: 'v2',
+          estado: 'en_descanso',
+        }),
+        evento('PERSONAL_ESTADO', min(61), 'recursos', {
+          voluntarioId: 'v2',
+          estado: 'en_concentracion',
+        }),
+      ],
+      catalogo,
+    );
+    const v2 = estado.personal.find((p) => p.voluntarioId === 'v2');
+    expect(v2?.cilindrosDesdeDescanso).toBe(0);
+    expect(v2?.cilindrosUsados).toBe(1);
+    expect(v2?.inicioTramoContinuo).toBe(min(61));
+  });
+
+  it('reporta inconsistencias sin romper la proyección', () => {
+    const ingreso = evento('ERA_INGRESO', min(10), 'control_era', {
+      ingresoId: 'i1',
+      voluntarioId: 'v2',
+      equipo: 'E-1',
+      sectorId: 's-int',
+      tarea: 'Ataque',
+      cilindro: CILINDRO_EN,
+      presionBar: 300,
+    });
+    const duplicado = evento('ERA_INGRESO', min(11), 'control_era', {
+      ingresoId: 'i2',
+      voluntarioId: 'v2',
+      equipo: 'E-1',
+      sectorId: 's-int',
+      tarea: 'Ataque',
+      cilindro: CILINDRO_EN,
+      presionBar: 300,
+    });
+    const estado = proyectar([...eventosBase(), ingreso, duplicado], catalogo);
+    expect(estado.ingresosERA).toHaveLength(1);
+    expect(estado.inconsistencias).toHaveLength(1);
+  });
+
+  it('genera una bitácora legible para cada evento', () => {
+    const estado = proyectar(eventosBase(), catalogo);
+    const bitacora = generarBitacora(estado);
+    expect(bitacora).toHaveLength(4);
+    expect(bitacora[0]?.titulo).toContain('10-0-5');
+    expect(bitacora[3]?.titulo).toBe('Ana Rojas asume el mando');
+  });
+});
