@@ -1,0 +1,24 @@
+{
+  "name": "@sigci/simulador",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Genera incidentes ficticios y deterministas para la demo y las pruebas de SIGCI.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "seed": "tsx scripts/generar-seed.ts"
+  },
+  "dependencies": {
+    "@sigci/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2",
+    "tsx": "^4.20.0",
+    "@types/node": "^22.0.0"
+  }
+}
