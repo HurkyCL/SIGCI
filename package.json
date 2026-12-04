@@ -1,0 +1,23 @@
+{
+  "name": "sigci",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SIGCI — Sistema Integral de Gestión del Comandante del Incidente",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @sigci/web dev",
+    "build": "pnpm --filter @sigci/web build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "typescript": "5.9.3"
+  }
+}
