@@ -1,0 +1,91 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Abre la demo, la pausa y la deja en el minuto indicado. */
+async function abrirDemoEn(page: Page, minuto: number) {
+  await page.goto('/demo');
+  await page.getByLabel('Pausar la simulación').click();
+  await page.getByLabel('Avance de la simulación').fill(String(minuto));
+  await expect(page.getByText(`minuto ${Math.floor(minuto)} de 360`)).toBeVisible();
+}
+
+const pestana = (page: Page, nombre: string) => page.getByRole('tab', { name: nombre });
+const alertas = (page: Page) => page.getByRole('complementary', { name: 'Alertas' });
+
+test('la página de inicio lleva a la demo @celular', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'El tablero del Comandante del Incidente',
+  );
+  await page.getByRole('link', { name: 'Abrir la demo' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Incendio en bodega de neumáticos' }),
+  ).toBeVisible();
+});
+
+test('la emergencia del minuto 58 aparece primero en las alertas', async ({ page }) => {
+  await abrirDemoEn(page, 58.5);
+  await expect(alertas(page).getByRole('listitem').first()).toContainText('EMERGENCIA');
+});
+
+test('el control de ERA registra un ingreso y queda en la bitácora', async ({ page }) => {
+  await abrirDemoEn(page, 30);
+  await pestana(page, 'Control de ERA').click();
+
+  const codigo = await page.getByLabel('Equipo', { exact: true }).getAttribute('placeholder');
+  expect(codigo).toMatch(/^E-\d+$/);
+  await page.getByLabel('Integrante 1', { exact: true }).selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Registrar ingreso' }).click();
+
+  await expect(page.locator(`#equipo-${codigo}`)).toBeVisible();
+  await pestana(page, 'Bitácora').click();
+  await expect(page.getByRole('main').getByText(`(equipo ${codigo})`).first()).toBeVisible();
+});
+
+test('el CI traspasa el mando, inicia un periodo y define un sector', async ({ page }) => {
+  await abrirDemoEn(page, 30);
+  await pestana(page, 'Mando').click();
+
+  const selector = page.getByLabel('Traspasar el mando a');
+  await selector.selectOption({ index: 1 });
+  const elegido = (await selector.locator('option:checked').textContent()) ?? '';
+  const nombre = elegido.split(',')[0]!.trim();
+  await page.getByRole('button', { name: 'Registrar traspaso' }).click();
+  await expect(page.locator('dt:has-text("Comandante del Incidente") + dd')).toContainText(nombre);
+
+  await page
+    .getByLabel('Objetivos')
+    .fill('Proteger la bodega vecina\nMantener el abastecimiento de agua');
+  await page.getByRole('button', { name: 'Iniciar el periodo 2' }).click();
+  await expect(page.locator('dt:has-text("Periodo operacional") + dd')).toContainText(
+    '2, hasta las',
+  );
+
+  await page.getByLabel('Nombre del sector').fill('Patio poniente');
+  await page.getByRole('button', { name: 'Agregar sector' }).click();
+  await pestana(page, 'Tablero').click();
+  await expect(page.getByRole('heading', { name: 'Patio poniente' })).toBeVisible();
+});
+
+test('sacar antes a un bombero no deja registros imposibles en la bitácora', async ({ page }) => {
+  await abrirDemoEn(page, 60);
+  await pestana(page, 'Control de ERA').click();
+
+  await page.getByRole('button', { name: 'Salida', exact: true }).first().click();
+  await page.getByPlaceholder('bar').fill('150');
+  await page.getByRole('button', { name: 'Registrar salida' }).click();
+
+  // Avanza dos horas: el guion habría seguido reportando por ese bombero.
+  await page.getByLabel('Avance de la simulación').fill('180');
+  await pestana(page, 'Bitácora').click();
+  await expect(page.getByRole('heading', { name: 'Bitácora' })).toBeVisible();
+  await expect(page.getByText(/no se pudo aplicar|no se pudieron aplicar/)).toHaveCount(0);
+});
+
+test('el tablero se puede usar en un celular @celular', async ({ page }) => {
+  await abrirDemoEn(page, 58.5);
+  await expect(
+    page.getByRole('heading', { name: 'Incendio en bodega de neumáticos' }),
+  ).toBeVisible();
+  await pestana(page, 'Control de ERA').click();
+  await expect(page.getByRole('heading', { name: /Equipos dentro/ })).toBeVisible();
+});
