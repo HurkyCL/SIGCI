@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CONFIG_POR_DEFECTO,
   consumoObservadoLmin,
   evaluarIngreso,
   minutosHastaReserva,
@@ -9,7 +8,7 @@ import {
   volumenAguaL,
   type IngresoERA,
 } from '../src';
-import { CILINDRO_EN, T0, min } from './fixtures';
+import { CILINDRO_EN, CONFIG_40, T0, min } from './fixtures';
 
 const ingresoBase = (extra: Partial<IngresoERA> = {}): IngresoERA => ({
   id: 'i1',
@@ -62,7 +61,7 @@ describe('cálculo de aire', () => {
 });
 
 describe('evaluarIngreso', () => {
-  const cfg = CONFIG_POR_DEFECTO;
+  const cfg = CONFIG_40;
 
   it('al ingresar usa el consumo supuesto y queda en nivel normal', () => {
     const ev = evaluarIngreso(ingresoBase(), T0, cfg);

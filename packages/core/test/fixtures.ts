@@ -1,9 +1,20 @@
-import { CILINDROS, TIPOS_UNIDAD_EJEMPLO, evento, type Catalogo, type Cilindro } from '../src';
+import {
+  CILINDROS,
+  CONFIG_POR_DEFECTO,
+  TIPOS_UNIDAD_REFERENCIA,
+  evento,
+  type Catalogo,
+  type Cilindro,
+  type ConfigOperativa,
+} from '../src';
 
 export const T0 = Date.UTC(2026, 0, 15, 17, 0); // 14:00 en Chile (verano, UTC-3)
 export const min = (m: number) => T0 + m * 60_000;
 
 export const CILINDRO_EN: Cilindro = CILINDROS[0]!;
+
+/** Las pruebas usan 40 L/min para que los números coincidan con el ejemplo de docs/calculo-de-aire.md. */
+export const CONFIG_40: ConfigOperativa = { ...CONFIG_POR_DEFECTO, consumoSupuestoLmin: 40 };
 
 export const catalogo: Catalogo = {
   cuerpo: 'Cuerpo de Bomberos de Prueba',
@@ -11,7 +22,7 @@ export const catalogo: Catalogo = {
     { id: 'c1', numero: 1, nombre: 'Primera Compañía' },
     { id: 'c3', numero: 3, nombre: 'Tercera Compañía' },
   ],
-  tiposUnidad: [...TIPOS_UNIDAD_EJEMPLO],
+  tiposUnidad: [...TIPOS_UNIDAD_REFERENCIA],
   unidades: [
     { id: 'u-b1', codigo: 'B-1', tipo: 'B', companiaId: 'c1', dotacionMaxima: 6 },
     { id: 'u-b3', codigo: 'B-3', tipo: 'B', companiaId: 'c3', dotacionMaxima: 6 },

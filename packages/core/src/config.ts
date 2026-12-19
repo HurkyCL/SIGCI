@@ -4,7 +4,11 @@
  * antes de usar el sistema en una emergencia real.
  */
 export interface ConfigOperativa {
-  /** Consumo de aire asumido mientras no haya lecturas reales (L/min). */
+  /**
+   * Consumo de aire asumido mientras no haya lecturas reales (L/min). Es conservador a propósito:
+   * la norma NIOSH usa 40 L/min (trabajo moderado) y en simulaciones de incendio se han medido
+   * peaks promedio de 79 L/min. Desde el primer reporte se usa el consumo real del bombero.
+   */
   consumoSupuestoLmin: number;
   /**
    * Fracción del aire útil (sobre la reserva) que se guarda para salir.
@@ -26,7 +30,7 @@ export interface ConfigOperativa {
 }
 
 export const CONFIG_POR_DEFECTO: ConfigOperativa = {
-  consumoSupuestoLmin: 40,
+  consumoSupuestoLmin: 60,
   fraccionAireParaSalida: 0.5,
   intervaloReporteMin: 10,
   margenExcedidoMin: 3,

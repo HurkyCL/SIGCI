@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { calcularAlertas, evento, proyectar, type Evento } from '../src';
-import { CILINDRO_EN, T0, catalogo, eventosBase, min } from './fixtures';
+import {
+  calcularAlertas as calcular,
+  evento,
+  proyectar,
+  type EstadoIncidente,
+  type Evento,
+} from '../src';
+import { CILINDRO_EN, CONFIG_40, T0, catalogo, eventosBase, min } from './fixtures';
+
+const calcularAlertas = (estado: EstadoIncidente, ahora: number) =>
+  calcular(estado, ahora, CONFIG_40);
 
 const ingreso = (id: string, voluntarioId: string, en: number): Evento =>
   evento('ERA_INGRESO', en, 'control_era', {
