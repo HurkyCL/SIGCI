@@ -5,6 +5,7 @@ export {
   generarIncidenteDemo,
   DURACION_DEMO_MIN,
   CILINDRO_DEMO,
+  cilindroDeCompania,
   SECTORES_DEMO,
   type IncidenteSimulado,
   type OpcionesEscenario,

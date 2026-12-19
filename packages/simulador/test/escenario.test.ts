@@ -1,4 +1,11 @@
-import { calcularAlertas, ingresosAbiertos, proyectar, type TipoAlerta } from '@sigci/core';
+import {
+  CILINDRO_4500_45,
+  CILINDRO_4500_60,
+  calcularAlertas,
+  ingresosAbiertos,
+  proyectar,
+  type TipoAlerta,
+} from '@sigci/core';
 import { describe, expect, it } from 'vitest';
 import { generarIncidenteDemo } from '../src';
 
@@ -33,6 +40,17 @@ describe('escenario de demostración', () => {
     const estado = proyectar(demo.eventos, demo.catalogo);
     expect(estado.ingresosERA.length).toBeGreaterThan(80);
     expect(estado.personal.some((p) => p.cilindrosUsados >= 3)).toBe(true);
+  });
+
+  it('usa cilindros de 45 y de 60 minutos según la compañía', () => {
+    const estado = proyectar(demo.eventos, demo.catalogo);
+    const nombres = new Set(estado.ingresosERA.map((i) => i.cilindro.nombre));
+    expect(nombres).toEqual(new Set([CILINDRO_4500_45.nombre, CILINDRO_4500_60.nombre]));
+    const porEquipo = new Map<string, Set<string>>();
+    for (const i of estado.ingresosERA) {
+      porEquipo.set(i.equipo, (porEquipo.get(i.equipo) ?? new Set()).add(i.cilindro.nombre));
+    }
+    expect([...porEquipo.values()].some((s) => s.size === 2)).toBe(true);
   });
 
   it('muestra en algún momento cada tipo de alerta clave', () => {

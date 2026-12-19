@@ -1,11 +1,13 @@
 import {
-  CILINDROS,
+  CILINDRO_4500_45,
+  CILINDRO_4500_60,
   CONFIG_POR_DEFECTO,
   evento,
   ordenarEventos,
   presionDeRetorno,
   volumenAguaL,
   type Catalogo,
+  type Cilindro,
   type DatosEvento,
   type Evento,
   type Id,
@@ -39,7 +41,15 @@ export interface IncidenteSimulado {
 }
 
 export const DURACION_DEMO_MIN = 360;
-export const CILINDRO_DEMO = CILINDROS[2]!; // NFPA 4500 psi, 45 min
+export const CILINDRO_DEMO = CILINDRO_4500_45;
+
+/**
+ * En el Cuerpo conviven cilindros de 4500 psi de 45 y de 60 minutos. En la demo, la 3ª, la 4ª y la
+ * 7ª usan los de 60; las demás, los de 45. Un binomio puede salir con cilindros distintos.
+ */
+const COMPANIAS_CON_CILINDRO_60 = new Set(['c3', 'c4', 'c7']);
+export const cilindroDeCompania = (companiaId: Id): Cilindro =>
+  COMPANIAS_CON_CILINDRO_60.has(companiaId) ? CILINDRO_4500_60 : CILINDRO_4500_45;
 
 export const SECTORES_DEMO: Sector[] = [
   {
@@ -143,6 +153,7 @@ interface VoluntarioSim {
   id: Id;
   unidadId: Id;
   puedeERA: boolean;
+  cilindro: Cilindro;
   estado: EstadoSim;
   cilindrosDesdeDescanso: number;
   disponibleDesde: number;
@@ -153,6 +164,7 @@ interface VoluntarioSim {
 interface MiembroEquipo {
   ingresoId: Id;
   voluntarioId: Id;
+  cilindro: Cilindro;
   presionIngreso: number;
   consumoLmin: number;
 }
@@ -172,7 +184,6 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   const rnd = new Aleatorio(opciones.semilla ?? 7);
   const catalogo = crearCatalogoDemo();
   const eventos: Evento[] = [];
-  const vw = volumenAguaL(CILINDRO_DEMO);
   let secuencia = 0;
   let equiposCreados = 0;
   let ingresosCreados = 0;
@@ -217,6 +228,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         id: v.id,
         unidadId: plan.unidadId,
         puedeERA: v.certificaciones.includes('ERA') && !esOficialACargo && unidad.tipo !== 'Z',
+        cilindro: cilindroDeCompania(unidad.companiaId),
         estado: 'ausente',
         cilindrosDesdeDescanso: 0,
         disponibleDesde: Number.POSITIVE_INFINITY,
@@ -238,6 +250,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       id,
       unidadId: '',
       puedeERA: false,
+      cilindro: CILINDRO_DEMO,
       estado: 'ausente',
       cilindrosDesdeDescanso: 0,
       disponibleDesde: Number.POSITIVE_INFINITY,
@@ -590,6 +603,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       return {
         ingresoId: `era-${String(ingresosCreados).padStart(3, '0')}`,
         voluntarioId: v.id,
+        cilindro: v.cilindro,
         presionIngreso: Math.round(rnd.entre(295, 310)),
         consumoLmin: rnd.entre(45, 80),
       };
@@ -599,11 +613,11 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         (m) =>
           ((m.presionIngreso -
             presionDeRetorno(
-              CILINDRO_DEMO,
+              m.cilindro,
               m.presionIngreso,
               CONFIG_POR_DEFECTO.fraccionAireParaSalida,
             )) *
-            vw) /
+            volumenAguaL(m.cilindro)) /
           m.consumoLmin,
       ),
     );
@@ -632,7 +646,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         equipo: codigo,
         sectorId,
         tarea: sector.zona === 'caliente' ? 'Ataque y enfriamiento' : 'Protección de exposición',
-        cilindro: CILINDRO_DEMO,
+        cilindro: m.cilindro,
         presionBar: m.presionIngreso,
       });
       voluntarios.get(m.voluntarioId)!.estado = 'dentro';
@@ -640,7 +654,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   };
 
   const presionEn = (m: MiembroEquipo, ingreso: number, minuto: number): number =>
-    m.presionIngreso - (m.consumoLmin * (minuto - ingreso)) / vw;
+    m.presionIngreso - (m.consumoLmin * (minuto - ingreso)) / volumenAguaL(m.cilindro);
 
   let iGuion = 0;
   for (let t = 0; t <= DURACION_DEMO_MIN; t++) {

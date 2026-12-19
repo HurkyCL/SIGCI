@@ -131,7 +131,7 @@ const PERFIL: Record<string, { dotacion: number; agua?: number }> = {
   F: { dotacion: 4, agua: 1500 },
   K: { dotacion: 4 },
   X: { dotacion: 4 },
-  UT: { dotacion: 8 },
+  UT: { dotacion: 4 },
 };
 
 /** Los 28 carros, como "letra-compañía". */

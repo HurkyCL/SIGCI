@@ -24,7 +24,7 @@ export const MOMENTOS_CLAVE = [
   { minuto: 3, nombre: 'Antes de que alguien asuma el mando' },
   { minuto: 58.5, nombre: 'Emergencia en el interior' },
   { minuto: 70.5, nombre: 'Colapso de techumbre' },
-  { minuto: 129.5, nombre: 'Equipo sin reporte' },
+  { minuto: 132, nombre: 'Equipo sin reporte' },
   { minuto: 240.5, nombre: 'Relevo de mando' },
   { minuto: 322, nombre: 'Incendio extinguido' },
 ] as const;
