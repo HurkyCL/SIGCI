@@ -137,6 +137,8 @@ export interface PersonalEnIncidente {
 
 export interface Cilindro {
   nombre: string;
+  /** Nombre breve para tarjetas y listas, como "Cilindro de 45 min". */
+  corto?: string;
   presionNominalBar: number;
   /** Volumen de aire a presión atmosférica con el cilindro lleno (litros). */
   aireLibreL: number;

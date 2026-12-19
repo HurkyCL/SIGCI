@@ -18,44 +18,61 @@ export const barAPsi = (bar: number): number => bar * PSI_POR_BAR;
  */
 const PSI_4500_BAR = psiABar(4500);
 
+const reservaNFPA = (presionBar: number) => presionBar * 0.33;
+
+export const CILINDRO_4500_45: Cilindro = {
+  nombre: 'NFPA 4500 psi, 45 min (65 pie³, 1841 L)',
+  corto: 'Cilindro de 45 min',
+  presionNominalBar: PSI_4500_BAR,
+  aireLibreL: 1841,
+  reservaBar: reservaNFPA(PSI_4500_BAR),
+};
+
+export const CILINDRO_4500_60: Cilindro = {
+  nombre: 'NFPA 4500 psi, 60 min (87 pie³, 2464 L)',
+  corto: 'Cilindro de 60 min',
+  presionNominalBar: PSI_4500_BAR,
+  aireLibreL: 2464,
+  reservaBar: reservaNFPA(PSI_4500_BAR),
+};
+
+export const CILINDRO_4500_30: Cilindro = {
+  nombre: 'NFPA 4500 psi, 30 min (45 pie³, 1274 L)',
+  corto: 'Cilindro de 30 min',
+  presionNominalBar: PSI_4500_BAR,
+  aireLibreL: 1274,
+  reservaBar: reservaNFPA(PSI_4500_BAR),
+};
+
+export const CILINDRO_2216_30: Cilindro = {
+  nombre: 'NFPA 2216 psi, 30 min (45 pie³, 1274 L)',
+  corto: 'Cilindro de 2216 psi',
+  presionNominalBar: psiABar(2216),
+  aireLibreL: 1274,
+  reservaBar: reservaNFPA(psiABar(2216)),
+};
+
+export const CILINDRO_EN_300: Cilindro = {
+  nombre: 'EN 6,8 L, 300 bar',
+  corto: 'Cilindro EN de 300 bar',
+  presionNominalBar: 300,
+  aireLibreL: 2040,
+  reservaBar: 55,
+};
+
+/** En el orden en que se ofrecen al registrar un ingreso: primero los de 45 y 60 minutos, los de uso habitual. */
 export const CILINDROS: readonly Cilindro[] = [
-  {
-    nombre: 'EN 6,8 L, 300 bar',
-    presionNominalBar: 300,
-    aireLibreL: 2040,
-    reservaBar: 55,
-  },
-  {
-    nombre: 'NFPA 4500 psi, 30 min (45 pie³, 1274 L)',
-    presionNominalBar: PSI_4500_BAR,
-    aireLibreL: 1274,
-    reservaBar: PSI_4500_BAR * 0.33,
-  },
-  {
-    nombre: 'NFPA 4500 psi, 45 min (65 pie³, 1841 L)',
-    presionNominalBar: PSI_4500_BAR,
-    aireLibreL: 1841,
-    reservaBar: PSI_4500_BAR * 0.33,
-  },
-  {
-    nombre: 'NFPA 4500 psi, 60 min (87 pie³, 2464 L)',
-    presionNominalBar: PSI_4500_BAR,
-    aireLibreL: 2464,
-    reservaBar: PSI_4500_BAR * 0.33,
-  },
-  {
-    nombre: 'NFPA 2216 psi, 30 min (45 pie³, 1274 L)',
-    presionNominalBar: psiABar(2216),
-    aireLibreL: 1274,
-    reservaBar: psiABar(2216) * 0.33,
-  },
+  CILINDRO_4500_45,
+  CILINDRO_4500_60,
+  CILINDRO_4500_30,
+  CILINDRO_2216_30,
+  CILINDRO_EN_300,
 ];
 
 /**
  * Nomenclatura de material mayor de referencia: la letra indica el tipo de carro y el número, la
  * compañía (B-1 es el carro bomba de la 1ª). Son las letras que usa el Cuerpo de Bomberos de
- * Concepción, con los significados publicados por otros Cuerpos del país. Los marcados "por
- * confirmar" no tienen una fuente de Concepción: ajustarlos con el Cuerpo que use el sistema.
+ * Concepción. Ajustarlas con el Cuerpo que use el sistema.
  */
 export const TIPOS_UNIDAD_REFERENCIA: readonly TipoUnidad[] = [
   { codigo: 'B', nombre: 'Carro bomba', descripcion: 'Ataque con agua y espuma' },
@@ -72,13 +89,17 @@ export const TIPOS_UNIDAD_REFERENCIA: readonly TipoUnidad[] = [
   { codigo: 'H', nombre: 'Carro de materiales peligrosos', descripcion: 'Respuesta HAZMAT' },
   { codigo: 'Z', nombre: 'Carro cisterna', descripcion: 'Abastecimiento de agua' },
   { codigo: 'F', nombre: 'Vehículo forestal', descripcion: 'Combate en áreas abiertas, 4x4' },
-  { codigo: 'K', nombre: 'Camioneta de apoyo', descripcion: 'Significado por confirmar' },
+  { codigo: 'K', nombre: 'Camioneta de comandancia', descripcion: 'Unidad de comandancia' },
   {
     codigo: 'X',
     nombre: 'Carro de comando y comunicaciones',
-    descripcion: 'Significado por confirmar',
+    descripcion: 'Puesto de mando móvil',
   },
-  { codigo: 'UT', nombre: 'Unidad de transporte', descripcion: 'Significado por confirmar' },
+  {
+    codigo: 'UT',
+    nombre: 'Unidad utilitaria',
+    descripcion: 'Cerros y zonas de difícil acceso para un carro',
+  },
 ];
 
 export const ETIQUETA_ESTADO_RECURSO: Record<EstadoRecurso, string> = {

@@ -1,5 +1,5 @@
 import {
-  CILINDROS,
+  CILINDRO_EN_300,
   CONFIG_POR_DEFECTO,
   TIPOS_UNIDAD_REFERENCIA,
   evento,
@@ -11,7 +11,7 @@ import {
 export const T0 = Date.UTC(2026, 0, 15, 17, 0); // 14:00 en Chile (verano, UTC-3)
 export const min = (m: number) => T0 + m * 60_000;
 
-export const CILINDRO_EN: Cilindro = CILINDROS[0]!;
+export const CILINDRO_EN: Cilindro = CILINDRO_EN_300;
 
 /** Las pruebas usan 40 L/min para que los números coincidan con el ejemplo de docs/calculo-de-aire.md. */
 export const CONFIG_40: ConfigOperativa = { ...CONFIG_POR_DEFECTO, consumoSupuestoLmin: 40 };
