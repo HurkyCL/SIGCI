@@ -4,6 +4,8 @@
 duración: quién está dentro y cuánto aire le queda, qué unidades hay y dónde, y qué está cambiando en
 la escena. Todo en una pantalla y todo registrado.
 
+**Demo en vivo: [sigci-iota.vercel.app/demo](https://sigci-iota.vercel.app/demo)**
+
 [![CI](https://github.com/HurkyCL/SIGCI/actions/workflows/ci.yml/badge.svg)](https://github.com/HurkyCL/SIGCI/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-estricto-1f4e8c)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-1b2836)
