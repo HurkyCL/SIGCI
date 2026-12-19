@@ -11,7 +11,7 @@ la escena. Todo en una pantalla y todo registrado.
 ![TypeScript](https://img.shields.io/badge/TypeScript-estricto-1f4e8c)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-1b2836)
 
-![Tablero del CI durante una emergencia en el interior](docs/img/tablero-emergencia.png)
+![Tablero del CI durante una emergencia en el interior](apps/web/public/manual/escena.png)
 
 ## El problema
 
@@ -31,14 +31,17 @@ La regla de diseño es simple: el CI no tiene tiempo para escribir. Otros roles 
 | **Recursos**       | Unidades por sector, personal disponible, cilindros seguidos y horas continuas en escena. Avisa cuando alguien necesita descanso o relevo.                                                    |
 | **Factores**       | Clima, agua, estructura, tránsito, lesionados, fallas de material: externos e internos, con severidad y resolución.                                                                           |
 | **Mando**          | El CI asume o traspasa el mando, inicia periodos operacionales con objetivos, define sectores y cambia la fase del incidente.                                                                 |
-| **Bitácora**       | Todo queda registrado con hora y autor, sin posibilidad de editar ni borrar. Informe imprimible.                                                                                              |
+| **Bitácora**       | Todo queda registrado con hora, autor y clave radial, sin posibilidad de editar ni borrar. Informe imprimible.                                                                                |
 
-La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (578 eventos, 130
+La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (582 eventos, 130
 ingresos con ERA con cilindros de 45 y 60 minutos, una emergencia en el interior, un colapso de techumbre y un relevo de mando). Se
 puede pausar, adelantar, saltar a momentos clave y registrar acciones propias. Si intervienes (por
 ejemplo, sacas antes a un equipo), el simulador deja de manejar a esa persona o unidad.
 
-![Control de ERA](docs/img/control-era.png)
+![Control de ERA con un binomio que ingresa con cilindros de 45 y 60 minutos](apps/web/public/manual/inicio-era.png)
+
+Las capturas del manual y de esta página se generan con `pnpm --filter @sigci/web capturas`
+(después de `pnpm build`), así se mantienen al día con la interfaz.
 
 ## Cómo está hecho
 

@@ -5,39 +5,53 @@ una pantalla quién está dentro y cuánto aire le queda, qué carros hay y dón
 descanso y qué está cambiando en la escena. Todo lo que se registra queda en una bitácora con hora y
 autor.
 
-Este manual explica qué hay en cada parte de la pantalla y cómo hacer las tareas más comunes. Si
-es tu primera vez, lee primero [Cómo está organizada la pantalla](#cómo-está-organizada-la-pantalla).
+Este manual muestra cada vista con una captura de la demo. Los números de cada imagen corresponden a
+la lista que la sigue. Si es tu primera vez, empieza por
+[Cómo está organizada la pantalla](#cómo-está-organizada-la-pantalla).
 
 ## La demo
 
-La demo reproduce un incendio ficticio de seis horas en una bodega de neumáticos (clave 10-0-5).
-Las personas, la dirección y el Cuerpo de Bomberos son inventados; la estructura de compañías y la
-nomenclatura de los carros están basadas en las del Cuerpo de Bomberos de Concepción.
+La demo reproduce un incendio ficticio de seis horas en una bodega de neumáticos (clave 10-0-4).
+Las personas, la dirección y el Cuerpo de Bomberos son inventados; la estructura de compañías, la
+nomenclatura de los carros y las claves están basadas en las del Cuerpo de Bomberos de Concepción.
 
 La barra oscura de arriba controla la demo y no existe en el uso real:
 
 - **Pausar o reanudar** con el botón de la izquierda.
 - **Cambiar la velocidad**: ×1 es tiempo real; ×60 avanza un minuto por segundo.
 - **Mover la barra** para ir a cualquier minuto.
-- **Ir a un momento clave**: la emergencia en el interior, el colapso de techumbre, un equipo sin
-  reporte, el relevo de mando o el fin del incendio.
+- **Ir a un momento clave** desde la lista de la derecha.
 
 Puedes registrar tus propias acciones: quedan en la bitácora como cualquier otro registro. Si
 intervienes algo (por ejemplo, sacas antes a un equipo), la demo deja de manejar a esa persona o
 carro. Si retrocedes a un momento anterior a tu acción, vuelves a ver la demo original.
 
+Momentos para recorrer, cada uno abre la demo en ese minuto:
+
+| Minuto | Hora  | Qué pasa                                                                                                                           |
+| ------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 3      | 14:43 | [Nadie ha asumido el mando todavía](https://sigci-iota.vercel.app/demo?minuto=3&vista=mando): SIGCI lo pide como alerta crítica    |
+| 58     | 15:38 | [Emergencia en el interior](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero): un bombero desorientado                 |
+| 70     | 15:50 | [Colapso de techumbre](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=factores): todos fuera del interior (7-8)              |
+| 132    | 16:52 | [Equipo sin reporte](https://sigci-iota.vercel.app/demo?minuto=132&vista=era): diez minutos sin informar su presión                |
+| 150    | 17:10 | [Incendio controlado](https://sigci-iota.vercel.app/demo?minuto=150.5&vista=bitacora) (6-7): empieza el enfriamiento y la remoción |
+| 240    | 18:40 | [Relevo de mando](https://sigci-iota.vercel.app/demo?minuto=240.5&vista=mando) al empezar el tercer periodo                        |
+| 322    | 20:02 | [Incendio extinguido](https://sigci-iota.vercel.app/demo?minuto=322&vista=bitacora): retiro de carros e informe                    |
+
 ## Cómo está organizada la pantalla
 
-La pantalla tiene tres partes que siempre están a la vista:
+![La demo en el minuto 58, durante la emergencia en el interior, con las seis partes de la pantalla marcadas](../apps/web/public/manual/pantalla.png)
 
-- **El encabezado del incidente**, arriba: la clave y el nombre del incidente, la dirección, quién
-  es el CI, el periodo operacional vigente, el tiempo desde la alarma, la hora y la fase (activo,
-  controlado, extinguido o cerrado).
-- **El panel de alertas**, a la izquierda: lo que requiere atención, de lo más urgente a lo menos
-  urgente. Al tocar una alerta, SIGCI te lleva a la vista donde se resuelve. En el celular, las
-  alertas aparecen arriba del contenido.
-- **Las pestañas**: cada una corresponde a una tarea. Debajo de las pestañas hay una línea que dice
-  para qué sirve la vista en la que estás.
+1. **Barra de la demo.** Solo existe en la demo: pausa, velocidad, avance y momentos clave.
+2. **Encabezado del incidente.** La clave y el nombre del incidente, la dirección, quién es el CI,
+   el periodo operacional vigente, el tiempo desde la alarma, la hora y la fase.
+3. **Alertas.** Lo que requiere atención, de lo más urgente a lo menos urgente. Al tocar una alerta,
+   SIGCI te lleva a la vista donde se resuelve. En el celular, las alertas aparecen arriba.
+4. **Pestañas.** Una por tarea. El número junto a algunas es lo que hay en curso: equipos dentro,
+   carros en escena o factores activos.
+5. **Para qué sirve la vista.** Una línea que dice qué hay en la vista en la que estás, con un
+   enlace a su sección de este manual.
+6. **Contenido de la vista.**
 
 Los colores siempre van acompañados de un ícono y un texto:
 
@@ -64,64 +78,64 @@ mira y decide.
 
 La escena completa de un vistazo. Es la vista del CI.
 
-- **Cifras de arriba**: personas bajo ERA, personas disponibles para ingresar (en concentración y
-  sin descanso pendiente), personal en escena, carros en escena y cilindros consumidos.
-- **Una columna por sector**, ordenadas de la zona caliente a la fría. Cada columna muestra los
-  carros asignados con su tarea y las tarjetas de los equipos que están dentro.
-- **Reserva**: los carros en el área de concentración o fuera de servicio y cuántas personas están
-  descansando.
+![El tablero en el minuto 58: el equipo E-18 del interior está en emergencia](../apps/web/public/manual/tablero.png)
 
-Cada **tarjeta de equipo** muestra el código del equipo (por ejemplo, E-18), cuánto tiempo lleva
-dentro, el estado del equipo, la hora de retorno y, por cada integrante, la presión estimada, una
-barra con el aire útil que le queda y su consumo. El borde izquierdo toma el color del integrante
-en peor situación. Una emergencia activa hace pulsar la tarjeta.
+1. **Cifras de la escena**: personas bajo ERA, personas disponibles para ingresar (en concentración
+   y sin descanso pendiente), personal en escena, carros en escena y cilindros consumidos.
+2. **Un sector por columna**, de la zona caliente a la fría, con los carros asignados y su tarea.
+   Al final está la reserva: los carros en concentración o fuera de servicio.
+3. **Tarjeta de equipo**: el código (por ejemplo, E-20), el tiempo dentro, el estado del equipo, la
+   hora de retorno y, por cada integrante, la presión estimada, una barra con el aire útil que le
+   queda, su cilindro y su consumo.
+
+El borde izquierdo de la tarjeta toma el color del integrante en peor situación, y una emergencia
+activa hace pulsar la tarjeta, como la del E-18 en la imagen.
+[Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero).
 
 ## Mando
 
 Todo lo que define cómo se conduce la emergencia. La usa el CI.
 
-**Traspasar el mando.** Elige a quién queda a cargo (primero aparecen comandantes, capitanes y
-tenientes), escribe el motivo si quieres y toca _Registrar traspaso_. El encabezado cambia de
-inmediato y el historial de mando queda abajo, con la hora de cada traspaso.
+![La vista Mando en el minuto 125, durante el segundo periodo operacional](../apps/web/public/manual/mando.png)
 
-**Iniciar un periodo operacional.**
-
-1. Elige la duración: 1, 2, 4 o 12 horas.
-2. Escribe los objetivos, uno por línea, en orden de prioridad.
-3. Toca _Iniciar el periodo_.
-
-El periodo anterior se cierra solo. Quince minutos antes de que termine, SIGCI avisa para preparar
-el siguiente.
-
-**Definir un sector.** Escribe el nombre, elige la zona (caliente, tibia o fría) y toca _Agregar
-sector_. El sector aparece como columna en el Tablero y se puede elegir al registrar ingresos.
-
-**Cambiar la fase del incidente**: activo, controlado, extinguido o cerrado. Cerrar pide
-confirmación: con el incidente cerrado se apagan las alertas y, con la base de datos conectada,
-nadie puede agregar registros.
+1. **Mando.** Quién está a cargo y desde cuándo. Para traspasarlo, elige a quién queda a cargo
+   (primero aparecen comandantes, capitanes y tenientes), escribe el motivo si quieres y toca
+   _Registrar traspaso_. Abajo queda el historial, con la hora de cada traspaso.
+2. **Periodo operacional.** El periodo vigente con sus objetivos. Para iniciar el siguiente, elige
+   la duración (1, 2, 4 o 12 horas), escribe los objetivos uno por línea en orden de prioridad y toca
+   _Iniciar el periodo_. El anterior se cierra solo, y quince minutos antes de que termine SIGCI
+   avisa para preparar el siguiente.
+3. **Sectores.** Para agregar uno, escribe el nombre, elige la zona (caliente, tibia o fría) y toca
+   _Agregar sector_. Aparece como columna en el Tablero y se puede elegir al registrar ingresos.
+4. **Fase del incidente**: activo, controlado, extinguido o cerrado. Cerrar pide confirmación: con
+   el incidente cerrado se apagan las alertas y, con la base de datos conectada, nadie puede agregar
+   registros.
 
 ## Control de ERA
 
 Ingresos, reportes y salidas de cada equipo, con el aire estimado de cada bombero. La usa el
 encargado del control de ERA en el acceso a la zona caliente.
 
-**Registrar un ingreso.**
+![La vista Control de ERA en el minuto 95, con un binomio por ingresar con cilindros de 45 y 60 minutos](../apps/web/public/manual/control-era.png)
 
-1. Elige al integrante 1 y anota su presión de ingreso en bar y su cilindro (de 45 o 60 minutos).
-   En la lista aparece cuántos cilindros seguidos lleva cada persona.
-2. Si entra un binomio, elige al integrante 2 y anota su presión. Su cilindro parte igual al del
-   integrante 1; cámbialo si lleva otro.
-3. Revisa el código del equipo (SIGCI sugiere el siguiente), el sector y la tarea.
-4. Toca _Registrar ingreso_.
+1. **El equipo**: código, sector, tiempo dentro, estado y hora de retorno. Los equipos se ordenan
+   por urgencia.
+2. **Cada integrante**: presión estimada, aire útil que le queda, cilindro y consumo. Hasta el primer
+   reporte se usa un consumo supuesto; desde ahí, el real.
+3. **Acciones de cada integrante**:
+   - _Reporte_: anota la presión que informó por radio. SIGCI recalcula su aire con el consumo real.
+   - _Salida_: anota la presión con la que salió.
+   - _Emergencia_: declara que está en problemas. Se resuelve con _Resolver emergencia_.
+4. **Registrar ingreso.**
+   1. Elige al integrante 1 y anota su presión de ingreso en bar y su cilindro (de 45 o 60
+      minutos). En la lista aparece cuántos cilindros seguidos lleva cada persona.
+   2. Si entra un binomio, elige al integrante 2 y anota su presión. Su cilindro parte igual al del
+      integrante 1; cámbialo si lleva otro.
+   3. Revisa el código del equipo (SIGCI sugiere el siguiente), el sector y la tarea.
+   4. Toca _Registrar ingreso_.
 
-**Durante el trabajo**, cada integrante tiene tres acciones:
-
-- _Reporte_: anota la presión que informó por radio. SIGCI recalcula su aire con el consumo real.
-- _Salida_: anota la presión con la que salió.
-- _Emergencia_: declara que está en problemas. Se resuelve con _Resolver emergencia_.
-
-Los equipos se ordenan por urgencia. Debajo aparecen las últimas salidas, con el tiempo dentro, la
-presión de salida y el consumo real de cada persona.
+Debajo de los equipos aparecen las últimas salidas, con el tiempo dentro, la presión de salida y el
+consumo real de cada persona.
 
 **Cómo se estima el aire.** Con la presión y el tipo de cilindro, SIGCI calcula cuánto aire útil
 queda sobre la reserva y cuánto dura con el consumo del bombero. Hasta el primer reporte usa un
@@ -138,47 +152,63 @@ gastar la mitad del aire útil con que se ingresó. El detalle, con fórmulas y 
 | Aire excedido     | Pasaron 3 minutos desde la reserva y sigue dentro   |
 | Emergencia        | El control de ERA declaró una emergencia            |
 
+En el celular, la vista es la misma en una sola columna: el control de ERA puede llevarla en la mano
+en el acceso.
+
+![La vista Control de ERA en un celular](../apps/web/public/manual/celular.png)
+
 ## Recursos
 
 Carros y personal en la escena. La usa el encargado de recursos.
 
-**Carros en escena.** Cada fila muestra el código, el tipo, la compañía, el estado, el sector y la
-tarea, la hora de llegada y el tiempo en escena. Cambia el estado para asignar un carro a un sector,
-dejarlo en reserva (en concentración), marcarlo fuera de servicio o retirarlo. Para registrar un
-carro que llega, elígelo en _Registrar llegada_: llega con su dotación.
+![La vista Recursos en el minuto 100](../apps/web/public/manual/recursos.png)
 
-**Personal.** Cada fila muestra el tiempo continuo en escena, los cilindros seguidos sobre el total
-y el tiempo total bajo ERA. Un triángulo marca a quien necesita descanso (2 cilindros seguidos) o
-relevo (4 horas continuas). Enviar a alguien a descanso reinicia ambos conteos. Los filtros de
-arriba muestran solo a los disponibles, a los que están descansando o a los que requieren descanso
-o relevo.
+1. **Carros en escena**: código, tipo, compañía, estado, sector y tarea, hora de llegada y tiempo en
+   escena. Cambia el estado para asignar un carro a un sector, dejarlo en reserva (en
+   concentración), marcarlo fuera de servicio o retirarlo.
+2. **Registrar llegada**: elige el carro que llega; llega con su dotación.
+3. **Personal**: el tiempo continuo en escena, los cilindros seguidos sobre el total y el tiempo
+   total bajo ERA. Un triángulo marca a quien necesita descanso (2 cilindros seguidos) o relevo (4
+   horas continuas). Enviar a alguien a descanso reinicia ambos conteos. Los filtros muestran solo a
+   los disponibles, a los que descansan o a los que requieren descanso o relevo.
 
 ## Factores
 
 Lo que cambia la emergencia. Cualquier rol puede registrarlos.
 
-- **Externos**: clima, agua, estructura, materiales peligrosos, tránsito, evacuación.
-- **Internos**: dotación, fallas de material mayor, lesionados, comunicaciones.
+![La vista Factores en el minuto 72, recién colapsada la techumbre](../apps/web/public/manual/factores.png)
 
-Para registrar uno, elige la categoría, el origen, la severidad y, si corresponde, el sector, y
-describe qué está pasando. Los factores activos aparecen en el panel de alertas con su severidad.
-Al resolver uno puedes anotar cómo se resolvió; queda en la lista de resueltos con su duración.
+1. **Factores activos**, con su categoría, origen, severidad y sector. Al resolver uno puedes anotar
+   cómo se resolvió; pasa a la lista de resueltos con su duración.
+2. **Registrar factor**: elige la categoría, el origen, la severidad y, si corresponde, el sector, y
+   describe qué está pasando.
+
+Los factores pueden ser **externos** (clima, agua, estructura, materiales peligrosos, tránsito,
+evacuación) o **internos** (dotación, fallas de material mayor, lesionados, comunicaciones). Los
+activos también aparecen en el panel de alertas con su severidad.
+[Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=factores).
 
 ## Bitácora
 
 Todo lo registrado, con hora y autor. Nada se borra ni se edita: una corrección es un registro
 nuevo.
 
-- **Agregar una nota**: una orden, una comunicación o una decisión que deba quedar escrita.
-- **Filtrar** por mando, recursos, ERA, factores o notas.
-- **Imprimir informe**: genera un informe con el mando, los periodos y sus objetivos, los recursos,
-  los factores y la bitácora completa. Desde el diálogo de impresión se puede guardar como PDF.
+![La bitácora en el minuto 100](../apps/web/public/manual/bitacora.png)
+
+1. **Agregar una nota**: una orden, una comunicación o una decisión que deba quedar escrita.
+2. **Filtrar** por mando, recursos, ERA, factores o notas.
+3. **Clave radial** del registro, cuando tiene una: por ejemplo, 6-3 cuando llega un carro. Al pasar
+   el puntero aparece su significado. Están todas en [Claves](#claves).
+4. **Imprimir informe**: el mando, los periodos y sus objetivos, los recursos, los factores y la
+   bitácora completa con sus claves. Desde el diálogo de impresión se puede guardar como PDF.
 
 Los ingresos, reportes y salidas de un mismo equipo registrados juntos aparecen en una sola línea.
 Si dos registros son incompatibles (por ejemplo, la salida de alguien que ya había salido), SIGCI
 los conserva y los informa arriba de la lista en vez de descartarlos.
 
 ## Alertas
+
+![El panel de alertas en el minuto 58, con la emergencia primero](../apps/web/public/manual/alertas.png)
 
 | Alerta                       | Severidad                                | Qué hacer                                                |
 | ---------------------------- | ---------------------------------------- | -------------------------------------------------------- |
@@ -194,6 +224,30 @@ los conserva y los informa arriba de la lista en vez de descartarlos.
 | Relevo                       | Atención                                 | Planificar el relevo de quienes llevan 4 horas continuas |
 | Sin carros de reserva        | Atención                                 | Evaluar pedir refuerzos                                  |
 | Fin del periodo operacional  | Información; atención si venció          | Preparar o iniciar el siguiente periodo                  |
+
+## Claves
+
+SIGCI usa las claves del Cuerpo de Bomberos de Concepción. La clave 10 del incidente aparece en el
+encabezado: la demo es un 10-0-4, fuego en bodegas o depósitos con materiales peligrosos.
+
+En la bitácora, cada registro muestra la clave radial con que se comunicaría:
+
+| Clave | Significado                                           | Cuándo la pone SIGCI                        |
+| ----- | ----------------------------------------------------- | ------------------------------------------- |
+| 7-0   | Establece puesto de mando e indica voluntario a cargo | El primer oficial asume el mando            |
+| 0-12  | Oficial o voluntario al mando                         | Cada traspaso de mando                      |
+| 6-3   | Material mayor en el lugar                            | Llega un carro                              |
+| 0-13  | En el lugar                                           | Llega un oficial o voluntario por su cuenta |
+| 6-11  | Material mayor en panne                               | Un carro queda fuera de servicio            |
+| 6-9   | Material mayor se retira                              | Se retira un carro                          |
+| 0-14  | Se retira del lugar                                   | Se retira un voluntario                     |
+| 7-9   | Proceda a evacuar a los moradores del inmueble        | Se registra una evacuación                  |
+| 6-7   | Situación controlada                                  | El incidente pasa a controlado              |
+
+Las comunicaciones de la demo que se anotan como notas también llevan su clave: 2-4 (carro
+cisterna), 1-0 (Carabineros), 7-8 (detener el trabajo y evacuar la estructura), 1-2 (ambulancia),
+2-0 (carro bomba) y 1-8 (investigación de incendios). El catálogo completo está en el código, en
+`packages/core/src/claves.ts`.
 
 ## Valores por defecto
 
@@ -222,7 +276,7 @@ bomba de la Primera Compañía. La demo usa las letras del Cuerpo de Bomberos de
 | B     | Carro bomba                                                            |
 | BX    | Carro bomba de apoyo (segundo socorro)                                 |
 | Q     | Carro portaescalas y salvamento                                        |
-| M     | Carro con escala telescópica                                           |
+| M     | Mecánica telescópica (escala telescópica)                              |
 | R     | Carro de rescate vehicular                                             |
 | RX    | Carro de rescate de apoyo (segundo socorro)                            |
 | RH    | Carro de rescate especializado                                         |
@@ -243,5 +297,6 @@ bomba de la Primera Compañía. La demo usa las letras del Cuerpo de Bomberos de
 - **Periodo operacional**: el tramo de tiempo para el que se fijan objetivos y asignaciones.
 - **Zona caliente, tibia y fría**: de mayor a menor riesgo; en la caliente se trabaja con ERA.
 - **Área de concentración**: donde esperan los carros y el personal disponibles.
-- **Clave**: el código del tipo de emergencia, por ejemplo 10-0-5, fuego en industrias o recintos
-  con alta carga combustible.
+- **Clave 10**: el código del tipo de emergencia, por ejemplo 10-0-4.
+- **Clave radial**: el código con que se comunica algo por radio, por ejemplo 6-3, material mayor
+  en el lugar.

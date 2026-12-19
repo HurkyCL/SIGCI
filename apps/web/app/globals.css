@@ -18,6 +18,8 @@
   --color-linea-suave: #e4e9ed;
   --color-marcador: #1f4e8c;
   --color-marcador-suave: #e3ebf5;
+  /* Marcas numeradas de las capturas del manual: un color que la interfaz no usa. */
+  --color-marca: #7a1fa2;
 
   /* Estados (paleta de estado fija: siempre con ícono + texto) */
   --color-bien: #0aac23;
@@ -117,6 +119,53 @@
   .manual th {
     color: var(--color-tinta-2);
     font-weight: 600;
+  }
+  /* El texto se lee en una columna angosta; las capturas usan todo el ancho. */
+  .manual > div > :not(figure) {
+    max-width: 46rem;
+  }
+  .manual figure {
+    margin: 1.5rem 0 1rem;
+  }
+  /* Capturas de celular: a su tamaño, no al ancho de la columna. */
+  .manual figure.vertical {
+    max-width: 20rem;
+  }
+  .manual figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-linea);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgb(27 40 54 / 0.08);
+  }
+  .manual figure a {
+    display: block;
+    border-radius: 8px;
+  }
+  /* La lista que sigue a una captura usa los mismos números que las marcas de la imagen. */
+  .manual figure + ol {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: marca;
+  }
+  .manual figure + ol > li {
+    position: relative;
+    padding-left: 2.25rem;
+    counter-increment: marca;
+  }
+  .manual figure + ol > li::before {
+    content: counter(marca);
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--color-marca);
+    color: white;
+    font: 700 0.9375rem/1.5rem var(--font-rotulo);
+    text-align: center;
   }
 }
 

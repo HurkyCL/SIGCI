@@ -8,6 +8,24 @@ export const metadata: Metadata = { title: 'Manual de uso' };
 export const dynamic = 'force-static';
 
 const REPOSITORIO = 'https://github.com/HurkyCL/SIGCI';
+/** Las imágenes viven en apps/web/public: así se ven tanto en GitHub como en esta página. */
+const CARPETA_PUBLICA = '../apps/web/public';
+/** Los enlaces a la demo publicada se vuelven relativos, para que funcionen en cualquier entorno. */
+const SITIO = 'https://sigci-iota.vercel.app';
+
+const escapar = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Ancho y alto de un PNG de public/, leídos de su cabecera, para reservar su espacio. */
+function medidas(ruta: string): { ancho: number; alto: number } | undefined {
+  if (!ruta.endsWith('.png')) return undefined;
+  try {
+    const b = readFileSync(join(process.cwd(), 'public', ruta));
+    return { ancho: b.readUInt32BE(16), alto: b.readUInt32BE(20) };
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * Mismo criterio que GitHub para las anclas de los títulos, así los enlaces internos del manual
@@ -49,11 +67,26 @@ function cargarManual(): {
       },
       link({ href, tokens }) {
         const contenido = this.parser.parseInline(tokens);
-        const destino =
-          href.endsWith('.md') && !href.startsWith('http')
-            ? `${REPOSITORIO}/blob/main/docs/${href}`
-            : href;
+        let destino = href;
+        if (href.endsWith('.md') && !href.startsWith('http')) {
+          destino = `${REPOSITORIO}/blob/main/docs/${href}`;
+        } else if (href.startsWith(SITIO)) {
+          destino = href.slice(SITIO.length) || '/';
+        }
         return `<a href="${destino}">${contenido}</a>`;
+      },
+      image({ href, text }) {
+        const src = href.startsWith(CARPETA_PUBLICA) ? href.slice(CARPETA_PUBLICA.length) : href;
+        const m = medidas(src);
+        const tamano = m ? ` width="${m.ancho}" height="${m.alto}"` : '';
+        const clase = m && m.alto > m.ancho ? ' class="vertical"' : '';
+        return `<figure${clase}><a href="${src}" title="Abrir la imagen en tamaño completo"><img src="${src}" alt="${escapar(text)}"${tamano} loading="lazy" decoding="async"></a></figure>`;
+      },
+      paragraph({ tokens }) {
+        const contenido = this.parser.parseInline(tokens);
+        // Una imagen sola no va dentro de un párrafo: es una figura.
+        if (tokens.length === 1 && tokens[0]?.type === 'image') return contenido;
+        return `<p>${contenido}</p>\n`;
       },
     },
   });
@@ -102,7 +135,7 @@ export default function PaginaManual() {
           </ul>
         </nav>
 
-        <main className="manual max-w-[46rem]">
+        <main className="manual min-w-0 max-w-[60rem]">
           <div dangerouslySetInnerHTML={{ __html: html }} />
         </main>
       </div>
