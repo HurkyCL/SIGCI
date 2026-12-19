@@ -20,7 +20,7 @@ import { Aleatorio } from './aleatorio';
 import { crearCatalogoDemo } from './catalogo-demo';
 
 /**
- * Escenario de demostración: incendio en una bodega de neumáticos (10-0-5) que dura 6 horas.
+ * Escenario de demostración: incendio en una bodega de neumáticos (10-0-4) que dura 6 horas.
  * Todo es ficticio. El escenario combina eventos guionizados (llegadas, mando, factores) con
  * una simulación minuto a minuto de los equipos bajo ERA: consumo de aire, reportes, salidas,
  * cambios de cilindro y descansos.
@@ -269,7 +269,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       incidente: {
         id: 'inc-demo',
         nombre: 'Incendio en bodega de neumáticos',
-        clave: '10-0-5',
+        clave: '10-0-4',
         direccion: 'Camino Los Aromos 4500, Ciudad Demo',
         ubicacion: { lat: -33.4372, lng: -70.7461 },
       },
@@ -373,6 +373,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   programar(23, () =>
     emitir('NOTA', 23, 'comandante', {
       texto: 'Se solicita a la Central un carro cisterna y el apoyo de la 5ª Compañía',
+      clave: '2-4',
     }),
   );
   programar(26, () =>
@@ -385,6 +386,12 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         descripcion: 'Evacuación de 12 trabajadores de la bodega vecina',
         sectorId: 's-c',
       },
+    }),
+  );
+  programar(28, () =>
+    emitir('NOTA', 28, 'comandante', {
+      texto: 'Se solicita Carabineros para cortar el tránsito en Camino Los Aromos',
+      clave: '1-0',
     }),
   );
   programar(31, () =>
@@ -439,6 +446,10 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         sectorId: 's-b',
       },
     });
+    emitir('NOTA', 70.1, 'comandante', {
+      texto: 'Todos los equipos fuera del interior por el colapso de la techumbre',
+      clave: '7-8',
+    });
     for (const e of equipos.filter((x) => x.sectorId === 's-b' && x.salida > 70)) {
       e.salida = 70.6 + rnd.entre(0, 0.8);
     }
@@ -471,6 +482,10 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
           severidad: 'atencion',
           descripcion: 'Voluntario con agotamiento por calor, evaluado por SAMU',
         },
+      });
+      emitir('NOTA', 95.3, 'recursos', {
+        texto: 'Se solicita ambulancia para un voluntario con agotamiento por calor',
+        clave: '1-2',
       });
       emitir('PERSONAL_ESTADO', 95.4, 'recursos', {
         voluntarioId: lesionado.id,
@@ -529,6 +544,12 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       tarea: 'Abastecimiento desde grifo alternativo',
     });
   });
+  programar(178, () =>
+    emitir('NOTA', 178, 'comandante', {
+      texto: 'Se solicita a la Central un carro bomba para relevar al personal',
+      clave: '2-0',
+    }),
+  );
   programar(210, () =>
     emitir('FACTOR_RESUELTO', 210, 'comandante', {
       factorId: 'f-viento',
@@ -557,7 +578,8 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   programar(321, () => emitir('FASE_CAMBIADA', 321, 'comandante', { fase: 'extinguido' }));
   programar(325, () =>
     emitir('NOTA', 325, 'comandante', {
-      texto: 'Se coordina con el equipo de investigación de incendios del Cuerpo',
+      texto: 'Se solicita el departamento de investigación de incendios del Cuerpo',
+      clave: '1-8',
     }),
   );
   programar(335, () =>
