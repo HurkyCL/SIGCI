@@ -27,12 +27,38 @@ presión de retorno = reserva + (presión de ingreso − reserva) × 0,5
 Con un cilindro NFPA cuya alarma de reserva está en el 33 % de la presión nominal, esto equivale a la
 regla de los tercios: un tercio para entrar, un tercio para salir y un tercio de reserva.
 
-**Consumo.** Hasta el primer reporte se usa un consumo supuesto (40 L/min). Desde el primer reporte
-se usa el consumo real del bombero, medido entre su ingreso y su última lectura, y se recalculan las
-horas de retorno y de reserva.
+**Consumo.** Hasta el primer reporte se usa un consumo supuesto de **60 L/min**. Desde el primer
+reporte se usa el consumo real del bombero, medido entre su ingreso y su última lectura, y se
+recalculan las horas de retorno y de reserva.
+
+¿Por qué 60 L/min? Los minutos que aparecen en un cilindro ("30 minutos") se calculan con 40 L/min,
+el ritmo de trabajo moderado de la norma NIOSH. En un incendio se respira bastante más: en una
+simulación del Illinois Fire Service Institute (subir escaleras, avanzar con línea, búsqueda y
+remoción en una cámara a 47 °C), el peak de ventilación promedio fue de unos 79 L/min, y a ese
+ritmo un cilindro de 30 minutos dura entre 14 y 17. Como el valor supuesto solo se usa antes del
+primer reporte, conviene que peque de conservador: avisa antes y nunca después. 60 L/min queda entre
+ambas referencias. Cada Cuerpo puede ajustarlo.
+
+## Cilindros de 4500 psi
+
+Valores de las fichas técnicas de los fabricantes (3M Scott y MSA):
+
+| Cilindro         | Aire libre       | Hasta la reserva a 60 L/min\* |
+| ---------------- | ---------------- | ----------------------------- |
+| 4500 psi, 30 min | 45 pie³ (1274 L) | 14 min                        |
+| 4500 psi, 45 min | 65 pie³ (1841 L) | 21 min                        |
+| 4500 psi, 60 min | 87 pie³ (2464 L) | 28 min                        |
+
+\* Desde el cilindro lleno, con la alarma de reserva al 33 % de la presión (NFPA 1981, edición
+2013). La norma NFPA 1970 de 2025, que reemplaza a la 1981, ajusta ese punto según el volumen del
+cilindro: conviene revisarlo con el fabricante del equipo.
+
+SIGCI parte del aire libre que declara el fabricante, no del volumen físico del cilindro: a 4500 psi
+el aire no se comprime como un gas ideal, y el aire libre ya lo considera.
 
 ## Ejemplo
 
+Para que las cuentas sean fáciles de seguir, el ejemplo usa 40 L/min (el ritmo de la norma NIOSH).
 Cilindro EN de 6,8 L a 300 bar, reserva 55 bar, ingreso con 300 bar, sin reportes:
 
 | Dato               | Cálculo                  | Resultado |
@@ -67,10 +93,20 @@ Definidos en [`packages/core/src/config.ts`](../packages/core/src/config.ts):
 
 | Parámetro                               | Valor por defecto |
 | --------------------------------------- | ----------------- |
-| Consumo supuesto                        | 40 L/min          |
+| Consumo supuesto                        | 60 L/min          |
 | Fracción del aire útil para salir       | 0,5               |
 | Intervalo de reporte                    | 10 min            |
 | Margen antes de "aire excedido"         | 3 min             |
 | Aviso previo al retorno                 | 3 min             |
 | Cilindros seguidos antes de descanso    | 2                 |
 | Horas continuas antes de sugerir relevo | 4 h               |
+
+## Fuentes
+
+- 3M Scott, folleto de cilindros de carbono: volúmenes de 45, 65 y 87 pie³ (1274, 1841 y 2464 L) para
+  4500 psi, con duración nominal calculada a 40 L/min.
+- MSA, especificaciones de cilindros G1 para 4500 psi.
+- Kesler, Horn y Smith, "Physiological Response to Firefighting: Air Consumption and Work Output",
+  Fire Engineering, abril de 2024.
+- NIOSH, regla final de 2013 sobre el indicador de fin de servicio (42 CFR 84.83), que cita el
+  cambio de NFPA 1981 a una alarma al 33 %.

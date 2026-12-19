@@ -4,7 +4,8 @@
 duración: quién está dentro y cuánto aire le queda, qué unidades hay y dónde, y qué está cambiando en
 la escena. Todo en una pantalla y todo registrado.
 
-**Demo en vivo: [sigci-iota.vercel.app/demo](https://sigci-iota.vercel.app/demo)**
+**Demo en vivo: [sigci-iota.vercel.app/demo](https://sigci-iota.vercel.app/demo)**. ¿Primera vez? Lee el
+[manual de uso](docs/manual.md).
 
 [![CI](https://github.com/HurkyCL/SIGCI/actions/workflows/ci.yml/badge.svg)](https://github.com/HurkyCL/SIGCI/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-estricto-1f4e8c)
@@ -32,7 +33,7 @@ La regla de diseño es simple: el CI no tiene tiempo para escribir. Otros roles 
 | **Mando**          | El CI asume o traspasa el mando, inicia periodos operacionales con objetivos, define sectores y cambia la fase del incidente.                                                                 |
 | **Bitácora**       | Todo queda registrado con hora y autor, sin posibilidad de editar ni borrar. Informe imprimible.                                                                                              |
 
-La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (541 eventos, 114
+La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (613 eventos, 146
 ingresos con ERA, una emergencia en el interior, un colapso de techumbre y un relevo de mando). Se
 puede pausar, adelantar, saltar a momentos clave y registrar acciones propias. Si intervienes (por
 ejemplo, sacas antes a un equipo), el simulador deja de manejar a esa persona o unidad.
@@ -111,9 +112,11 @@ Ver [docs/alcance.md](docs/alcance.md).
 
 - Proyecto independiente de portafolio, **sin relación con VIPER ni con Bomberos de Chile**.
 - Todos los nombres, direcciones y datos de la demo son **ficticios**.
+- La demo usa un Cuerpo de Bomberos ficticio. Su estructura (10 compañías y 28 carros) y la
+  nomenclatura de material mayor están basadas en información pública del Cuerpo de Bomberos de
+  Concepción, sin representarlo.
 - Los parámetros del control de ERA son de referencia y **deben validarse con un instructor** antes de
-  cualquier uso real. Los tipos de material mayor también son de ejemplo: cada Cuerpo usa su propia
-  nomenclatura.
+  cualquier uso real.
 
 ## In English
 
