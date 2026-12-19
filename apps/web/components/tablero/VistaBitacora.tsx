@@ -16,6 +16,30 @@ const ETIQUETA_AUTOR = {
   sistema: 'Sistema',
 } as const;
 
+/** La clave radial del registro; el significado se lee al pasar el puntero o con lector de pantalla. */
+function ClaveRadial({
+  codigo,
+  significado,
+  className,
+}: {
+  codigo: string;
+  significado: string;
+  className?: string;
+}) {
+  return (
+    <abbr
+      title={significado}
+      className={cx(
+        'rotulo cifras inline-block rounded-sm border border-linea px-1.5 text-[0.9375rem] leading-snug font-semibold text-tinta-2 no-underline',
+        className,
+      )}
+    >
+      {codigo}
+      <span className="sr-only">: {significado}.</span>
+    </abbr>
+  );
+}
+
 export function VistaBitacora({ sim }: { sim: Simulacion }) {
   const [filtro, setFiltro] = useState<Filtro>('todo');
   const [nota, setNota] = useState('');
@@ -27,7 +51,7 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
     <div className="flex flex-col gap-5">
       <Seccion
         titulo="Bitácora"
-        descripcion={`${entradas.length} registros. Nada se borra ni se edita: las correcciones se agregan como registros nuevos, con hora y autor. Los ingresos, reportes y salidas de un mismo equipo se muestran juntos.`}
+        descripcion={`${entradas.length} registros. Nada se borra ni se edita: las correcciones se agregan como registros nuevos, con hora y autor. Los ingresos, reportes y salidas de un mismo equipo se muestran juntos, y junto a cada registro aparece su clave radial cuando tiene una.`}
         acciones={
           <Boton variante="secundario" onClick={() => window.print()}>
             <Printer aria-hidden size={17} />
@@ -96,7 +120,7 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
         {visibles.slice(0, 200).map((e) => (
           <li
             key={e.id}
-            className="grid grid-cols-[4rem_1fr] gap-3 border-b border-linea-suave py-2.5 sm:grid-cols-[4rem_7rem_1fr]"
+            className="grid grid-cols-[4rem_1fr] gap-3 border-b border-linea-suave py-2.5 sm:grid-cols-[4rem_7rem_4rem_1fr]"
           >
             <time className="rotulo cifras pt-0.5 text-[1.125rem] font-semibold">
               {formatearHora(e.en)}
@@ -104,6 +128,7 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
             <span className="hidden text-[0.8125rem] text-tinta-2 sm:block sm:pt-1">
               {ETIQUETA_AUTOR[e.autor]}
             </span>
+            <span className="hidden sm:block">{e.clave ? <ClaveRadial {...e.clave} /> : null}</span>
             <div className="min-w-0">
               <p
                 className={cx(
@@ -111,6 +136,7 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
                   e.titulo.startsWith('EMERGENCIA') && 'text-critico-fuerte',
                 )}
               >
+                {e.clave ? <ClaveRadial {...e.clave} className="mr-2 sm:hidden" /> : null}
                 {e.titulo}
               </p>
               {e.detalle ? <p className="text-sm text-tinta-2">{e.detalle}</p> : null}

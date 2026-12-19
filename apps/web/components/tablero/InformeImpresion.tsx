@@ -77,6 +77,7 @@ export function InformeImpresion({ sim }: { sim: Simulacion }) {
           {bitacora.map((e) => (
             <tr key={e.id} className="align-top">
               <td className="cifras w-14 pr-2">{formatearHora(e.en)}</td>
+              <td className="cifras w-16 pr-2">{e.clave?.codigo ?? ''}</td>
               <td>
                 {e.titulo}
                 {e.detalle ? `. ${e.detalle}` : ''}

@@ -8,11 +8,15 @@ import { cx } from '@/components/ui/estado';
 
 export function BarraDemo({ sim }: { sim: Simulacion }) {
   return (
-    <div className="bg-tinta text-white print:hidden">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 lg:px-6">
+    <div
+      role="region"
+      aria-label="Controles de la demo"
+      className="bg-tinta text-white print:hidden"
+    >
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2 lg:px-6">
         <p className="text-sm text-white/85">
-          <strong className="text-white">Demo con datos ficticios.</strong> Tus acciones quedan en
-          la bitácora.
+          <strong className="text-white">Demo con datos ficticios.</strong>{' '}
+          <span className="hidden 2xl:inline">Tus acciones quedan en la bitácora.</span>
         </p>
 
         <div className="flex items-center gap-2">
@@ -70,7 +74,7 @@ export function BarraDemo({ sim }: { sim: Simulacion }) {
             onChange={(e) => {
               if (e.target.value) sim.irA(Number(e.target.value));
             }}
-            className="min-h-9 rounded-md border border-white/25 bg-tinta px-2 text-white"
+            className="min-h-9 w-48 rounded-md border border-white/25 bg-tinta px-2 text-white"
           >
             <option value="">un momento clave</option>
             {MOMENTOS_CLAVE.map((m) => (
@@ -82,7 +86,7 @@ export function BarraDemo({ sim }: { sim: Simulacion }) {
         </label>
         <Link
           href="/manual"
-          className="rounded-md px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
+          className="ml-auto rounded-md px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
         >
           Manual de uso
         </Link>

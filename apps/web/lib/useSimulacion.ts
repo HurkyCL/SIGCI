@@ -19,15 +19,7 @@ import {
 import { cederControl, generarIncidenteDemo } from '@sigci/simulador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-/** Momentos del escenario a los que se puede saltar desde la barra de la demo. */
-export const MOMENTOS_CLAVE = [
-  { minuto: 3, nombre: 'Antes de que alguien asuma el mando' },
-  { minuto: 58.5, nombre: 'Emergencia en el interior' },
-  { minuto: 70.5, nombre: 'Colapso de techumbre' },
-  { minuto: 132, nombre: 'Equipo sin reporte' },
-  { minuto: 240.5, nombre: 'Relevo de mando' },
-  { minuto: 322, nombre: 'Incendio extinguido' },
-] as const;
+export { MOMENTOS_CLAVE } from './momentos';
 
 export const VELOCIDADES = [1, 10, 30, 60] as const;
 export type Velocidad = (typeof VELOCIDADES)[number];

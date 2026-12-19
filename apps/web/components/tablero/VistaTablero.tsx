@@ -18,7 +18,7 @@ const ORDEN_ZONA: Record<ZonaSector, number> = { caliente: 0, tibia: 1, fria: 2 
 
 function Cifra({ etiqueta, valor, detalle }: { etiqueta: string; valor: number; detalle: string }) {
   return (
-    <div className="flex flex-col gap-0.5 px-5 py-3 first:pl-0">
+    <div className="flex min-w-0 flex-col gap-0.5 py-3 pr-4 xl:px-5 xl:first:pl-0">
       <dt className="text-sm text-tinta-2">{etiqueta}</dt>
       <dd className="rotulo cifras text-[2.5rem] font-semibold">{valor}</dd>
       <dd className="text-[0.8125rem] text-tinta-2">{detalle}</dd>
@@ -48,7 +48,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="flex flex-wrap divide-x divide-linea border-b border-linea pb-1">
+      <dl className="grid grid-cols-2 border-b border-linea pb-1 sm:grid-cols-3 xl:grid-cols-5 xl:divide-x xl:divide-linea">
         <Cifra
           etiqueta="Bajo ERA"
           valor={resumen.bajoERA}
@@ -57,7 +57,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
         <Cifra
           etiqueta="Disponibles para ERA"
           valor={disponiblesERA}
-          detalle="En concentración y sin descanso pendiente"
+          detalle="En concentración, sin descanso pendiente"
         />
         <Cifra
           etiqueta="Personal en escena"

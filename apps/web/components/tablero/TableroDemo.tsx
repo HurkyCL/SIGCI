@@ -17,7 +17,8 @@ import { VistaMando } from './VistaMando';
 import { VistaRecursos } from './VistaRecursos';
 import { VistaTablero } from './VistaTablero';
 
-type Vista = 'tablero' | 'mando' | 'era' | 'recursos' | 'factores' | 'bitacora';
+const VISTAS = ['tablero', 'mando', 'era', 'recursos', 'factores', 'bitacora'] as const;
+type Vista = (typeof VISTAS)[number];
 
 /** Para qué sirve cada vista y quién la usa, en una línea. Enlaza a su sección del manual. */
 const DESCRIPCION: Record<Vista, { texto: string; ancla: string }> = {
@@ -74,6 +75,16 @@ export function TableroDemo() {
       fijarReproduccion(false);
     }
   }, [fijarReproduccion]);
+
+  // Enlaces directos: /demo?minuto=58.5&vista=era abre la demo en ese momento y en esa vista.
+  useEffect(() => {
+    const parametros = new URLSearchParams(window.location.search);
+    const minutoPedido = Number(parametros.get('minuto'));
+    if (parametros.has('minuto') && Number.isFinite(minutoPedido)) sim.irA(minutoPedido);
+    const vistaPedida = parametros.get('vista');
+    if (VISTAS.some((v) => v === vistaPedida)) setVista(vistaPedida as Vista);
+    // Solo al abrir la página.
+  }, []);
 
   const cerrarBienvenida = useCallback(() => {
     setBienvenida(false);
