@@ -147,3 +147,38 @@ test('cada vista se describe y enlaza a su sección del manual', async ({ page }
     await expect(page.getByRole('heading', { level: 2, name: seccion, exact: true })).toBeVisible();
   }
 });
+
+test('la línea de tiempo del inicio abre la demo en ese momento y en esa vista', async ({
+  page,
+}) => {
+  await page.addInitScript(() => window.localStorage.setItem('sigci:bienvenida-v1', 'vista'));
+  await page.goto('/');
+  await page
+    .getByRole('list', { name: 'Momentos clave del incidente' })
+    .getByRole('link', { name: /Incendio controlado/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/demo\?minuto=150\.5&vista=bitacora$/);
+  await expect(pestana(page, 'Bitácora')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText(/minuto 15\d de 360/)).toBeVisible();
+});
+
+test('la bitácora muestra la clave radial de cada registro', async ({ page }) => {
+  await abrirDemoEn(page, 30);
+  await pestana(page, 'Bitácora').click();
+  const registros = page.getByRole('tabpanel').locator('ol').first();
+  await expect(registros.getByTitle('Material mayor en el lugar').first()).toBeVisible();
+  await expect(registros.getByTitle('Carabineros').first()).toBeVisible();
+});
+
+test('el manual muestra las capturas de cada vista', async ({ page }) => {
+  await page.goto('/manual');
+  const capturas = page.getByRole('main').locator('figure img');
+  await expect(capturas).toHaveCount(9);
+  for (const img of await capturas.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+});
