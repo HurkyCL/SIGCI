@@ -1,3 +1,4 @@
+import { cloneElement, useId } from 'react';
 import { cx } from './estado';
 
 export function Boton({
@@ -23,6 +24,10 @@ export function Boton({
   );
 }
 
+/**
+ * Etiqueta + control. La etiqueta se asocia por id (no envolviendo al control) para que el nombre
+ * accesible sea solo la etiqueta, y la ayuda queda como descripción del control.
+ */
 export function Campo({
   etiqueta,
   ayuda,
@@ -31,15 +36,23 @@ export function Campo({
 }: {
   etiqueta: string;
   ayuda?: string;
-  children: React.ReactNode;
+  children: React.ReactElement<{ id?: string; 'aria-describedby'?: string }>;
   className?: string;
 }) {
+  const id = useId();
+  const idAyuda = `${id}-ayuda`;
   return (
-    <label className={cx('flex flex-col gap-1', className)}>
-      <span className="text-sm font-semibold text-tinta-2">{etiqueta}</span>
-      {children}
-      {ayuda ? <span className="text-[0.8125rem] text-tinta-3">{ayuda}</span> : null}
-    </label>
+    <div className={cx('flex flex-col gap-1', className)}>
+      <label htmlFor={id} className="text-sm font-semibold text-tinta-2">
+        {etiqueta}
+      </label>
+      {cloneElement(children, { id, ...(ayuda ? { 'aria-describedby': idAyuda } : {}) })}
+      {ayuda ? (
+        <span id={idAyuda} className="text-[0.8125rem] text-tinta-3">
+          {ayuda}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -48,6 +61,12 @@ const ENTRADA =
 
 export function Entrada(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(ENTRADA, props.className)} />;
+}
+
+export function AreaTexto(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea {...props} className={cx(ENTRADA, 'min-h-24 py-2 leading-snug', props.className)} />
+  );
 }
 
 export function Selector(props: React.SelectHTMLAttributes<HTMLSelectElement>) {

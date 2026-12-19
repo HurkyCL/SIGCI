@@ -11,10 +11,11 @@ import { PanelAlertas } from './PanelAlertas';
 import { VistaBitacora } from './VistaBitacora';
 import { VistaControlERA } from './VistaControlERA';
 import { VistaFactores } from './VistaFactores';
+import { VistaMando } from './VistaMando';
 import { VistaRecursos } from './VistaRecursos';
 import { VistaTablero } from './VistaTablero';
 
-type Vista = 'tablero' | 'era' | 'recursos' | 'factores' | 'bitacora';
+type Vista = 'tablero' | 'mando' | 'era' | 'recursos' | 'factores' | 'bitacora';
 
 export function TableroDemo() {
   const sim = useSimulacion();
@@ -34,6 +35,7 @@ export function TableroDemo() {
 
   const pestanas: { id: Vista; etiqueta: string; cuenta?: number }[] = [
     { id: 'tablero', etiqueta: 'Tablero' },
+    { id: 'mando', etiqueta: 'Mando' },
     { id: 'era', etiqueta: 'Control de ERA', cuenta: equiposDentro },
     { id: 'recursos', etiqueta: 'Recursos', cuenta: sim.resumen.unidadesEnEscena },
     { id: 'factores', etiqueta: 'Factores', cuenta: factoresActivos(sim.estado).length },
@@ -55,7 +57,8 @@ export function TableroDemo() {
     } else if (ref?.tipo === 'factor') setVista('factores');
     else if (ref?.tipo === 'personal') setVista('recursos');
     else if (a.tipo === 'era_proximo_retorno') setVista('era');
-    else setVista('bitacora');
+    else if (a.tipo === 'sin_reserva') setVista('recursos');
+    else setVista('mando');
   };
 
   return (
@@ -100,6 +103,7 @@ export function TableroDemo() {
 
           <div role="tabpanel" id={`panel-${vista}`} aria-labelledby={`pestana-${vista}`}>
             {vista === 'tablero' ? <VistaTablero sim={sim} foco={foco} /> : null}
+            {vista === 'mando' ? <VistaMando sim={sim} /> : null}
             {vista === 'era' ? <VistaControlERA sim={sim} foco={foco} /> : null}
             {vista === 'recursos' ? <VistaRecursos sim={sim} /> : null}
             {vista === 'factores' ? <VistaFactores sim={sim} /> : null}
