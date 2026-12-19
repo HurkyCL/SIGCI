@@ -46,7 +46,7 @@ export const eventosBase = () => [
     incidente: {
       id: 'inc1',
       nombre: 'Bodega de prueba',
-      clave: '10-0-5',
+      clave: '10-0-4',
       direccion: 'Calle Falsa 123',
     },
   }),

@@ -126,8 +126,30 @@ describe('proyectar', () => {
     const estado = proyectar(eventosBase(), catalogo);
     const bitacora = generarBitacora(estado);
     expect(bitacora).toHaveLength(4);
-    expect(bitacora[0]?.titulo).toContain('10-0-5');
+    expect(bitacora[0]?.titulo).toContain('10-0-4');
+    expect(bitacora[0]?.clave?.codigo).toBe('10-0-4');
     expect(bitacora[3]?.titulo).toBe('Ana Rojas asume el mando');
+    expect(bitacora[3]?.clave).toEqual({
+      codigo: '7-0',
+      significado: 'Establece puesto de mando e indica voluntario a cargo',
+    });
+  });
+});
+
+describe('claves radiales en la bitácora', () => {
+  it('distingue el primer mando de un traspaso y marca la llegada de carros', () => {
+    const estado = proyectar(
+      [
+        ...eventosBase(),
+        evento('UNIDAD_LLEGO', min(8), 'recursos', { unidadId: 'u-b3', dotacion: ['v3', 'v4'] }),
+        evento('MANDO_ASUMIDO', min(20), 'comandante', { voluntarioId: 'v3' }),
+        evento('NOTA', min(21), 'comandante', { texto: 'Se pide un cisterna', clave: '2-4' }),
+        evento('NOTA', min(22), 'comandante', { texto: 'Nota sin clave' }),
+      ],
+      catalogo,
+    );
+    const claves = generarBitacora(estado).map((e) => e.clave?.codigo);
+    expect(claves.slice(-4)).toEqual(['6-3', '0-12', '2-4', undefined]);
   });
 });
 

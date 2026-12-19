@@ -66,7 +66,7 @@ export interface Coordenadas {
 export interface Incidente {
   id: Id;
   nombre: string;
-  /** Clave del acto de servicio, por ejemplo "10-0-5". */
+  /** Clave del acto de servicio, por ejemplo "10-0-4". */
   clave: string;
   direccion: string;
   ubicacion?: Coordenadas;

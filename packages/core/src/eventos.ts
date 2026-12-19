@@ -67,7 +67,8 @@ export type EventoFactorRegistrado = EventoBase<
   { factor: Omit<Factor, 'registrado' | 'resuelto'> }
 >;
 export type EventoFactorResuelto = EventoBase<'FACTOR_RESUELTO', { factorId: Id; nota?: string }>;
-export type EventoNota = EventoBase<'NOTA', { texto: string }>;
+/** `clave`: clave radial opcional de la comunicación, por ejemplo "2-4". */
+export type EventoNota = EventoBase<'NOTA', { texto: string; clave?: string }>;
 
 export type Evento =
   | EventoIncidenteCreado

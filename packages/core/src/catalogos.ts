@@ -78,7 +78,11 @@ export const TIPOS_UNIDAD_REFERENCIA: readonly TipoUnidad[] = [
   { codigo: 'B', nombre: 'Carro bomba', descripcion: 'Ataque con agua y espuma' },
   { codigo: 'BX', nombre: 'Carro bomba de apoyo', descripcion: 'Segundo socorro' },
   { codigo: 'Q', nombre: 'Carro portaescalas', descripcion: 'Escalas y salvamento' },
-  { codigo: 'M', nombre: 'Carro con escala telescópica', descripcion: 'Trabajo en altura' },
+  {
+    codigo: 'M',
+    nombre: 'Mecánica telescópica',
+    descripcion: 'Escala telescópica para trabajo en altura',
+  },
   { codigo: 'R', nombre: 'Carro de rescate', descripcion: 'Rescate vehicular' },
   {
     codigo: 'RX',

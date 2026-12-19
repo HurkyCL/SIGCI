@@ -1,5 +1,5 @@
 import { ETIQUETA_CATEGORIA_FACTOR, ETIQUETA_ESTADO_RECURSO } from './catalogos';
-import { nombreClave } from './claves';
+import { buscarClaveRadial, nombreClave } from './claves';
 import { buscarSector, codigoUnidad, nombreVoluntario, type EstadoIncidente } from './estado';
 import type { Evento } from './eventos';
 import { formatearHora } from './tiempo';
@@ -13,6 +13,8 @@ export interface EntradaBitacora {
   titulo: string;
   detalle?: string;
   autor: Evento['autor'];
+  /** Clave radial (o clave 10, en el inicio del incidente) que corresponde al registro. */
+  clave?: { codigo: string; significado: string };
 }
 
 const ETIQUETA_SEVERIDAD = {
@@ -28,8 +30,53 @@ const ETIQUETA_FASE = {
   cerrado: 'Cerrado',
 } as const;
 
+const radial = (codigo: string) => {
+  const c = buscarClaveRadial(codigo);
+  return c ? { codigo: c.clave, significado: c.significado } : undefined;
+};
+
+/** La clave con que se comunicaría el registro por radio, si tiene una. */
+export function claveDeEvento(
+  e: Evento,
+  estado: EstadoIncidente,
+): EntradaBitacora['clave'] | undefined {
+  switch (e.tipo) {
+    case 'INCIDENTE_CREADO':
+      return { codigo: e.datos.incidente.clave, significado: nombreClave(e.datos.incidente.clave) };
+    case 'MANDO_ASUMIDO': {
+      const primero = estado.mandos[0];
+      const esElPrimero = primero?.desde === e.en && primero.voluntarioId === e.datos.voluntarioId;
+      return radial(esElPrimero ? '7-0' : '0-12');
+    }
+    case 'FASE_CAMBIADA':
+      return e.datos.fase === 'controlado' ? radial('6-7') : undefined;
+    case 'UNIDAD_LLEGO':
+      return radial('6-3');
+    case 'UNIDAD_ESTADO':
+      if (e.datos.estado === 'fuera_de_servicio') return radial('6-11');
+      if (e.datos.estado === 'retirado') return radial('6-9');
+      return undefined;
+    case 'PERSONAL_LLEGO':
+      return radial('0-13');
+    case 'PERSONAL_ESTADO':
+      return e.datos.estado === 'retirado' ? radial('0-14') : undefined;
+    case 'FACTOR_REGISTRADO':
+      return e.datos.factor.categoria === 'evacuacion' ? radial('7-9') : undefined;
+    case 'NOTA':
+      return e.datos.clave ? radial(e.datos.clave) : undefined;
+    default:
+      return undefined;
+  }
+}
+
 /** Traduce un evento a una línea legible de bitácora. */
 export function describirEvento(e: Evento, estado: EstadoIncidente): EntradaBitacora {
+  const entrada = describirEventoSinClave(e, estado);
+  const clave = claveDeEvento(e, estado);
+  return clave ? { ...entrada, clave } : entrada;
+}
+
+function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBitacora {
   const cat = estado.catalogo;
   const base = { id: e.id, en: e.en, autor: e.autor };
   const voluntarioDeIngreso = (ingresoId: string) => {
