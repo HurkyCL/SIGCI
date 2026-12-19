@@ -107,11 +107,11 @@ encargado del control de ERA en el acceso a la zona caliente.
 
 **Registrar un ingreso.**
 
-1. Elige al integrante 1 y anota su presión de ingreso en bar. En la lista aparece cuántos
-   cilindros seguidos lleva cada persona.
-2. Si entra un binomio, elige al integrante 2 y anota su presión.
-3. Revisa el código del equipo (SIGCI sugiere el siguiente), el sector, la tarea y el tipo de
-   cilindro.
+1. Elige al integrante 1 y anota su presión de ingreso en bar y su cilindro (de 45 o 60 minutos).
+   En la lista aparece cuántos cilindros seguidos lleva cada persona.
+2. Si entra un binomio, elige al integrante 2 y anota su presión. Su cilindro parte igual al del
+   integrante 1; cámbialo si lleva otro.
+3. Revisa el código del equipo (SIGCI sugiere el siguiente), el sector y la tarea.
 4. Toca _Registrar ingreso_.
 
 **Durante el trabajo**, cada integrante tiene tres acciones:
@@ -200,38 +200,38 @@ los conserva y los informa arriba de la lista en vez de descartarlos.
 Todos se pueden configurar por Cuerpo y deben validarse con un instructor antes de cualquier uso
 real.
 
-| Parámetro                                | Valor                                                   |
-| ---------------------------------------- | ------------------------------------------------------- |
-| Consumo supuesto hasta el primer reporte | 60 L/min                                                |
-| Aire útil que se guarda para salir       | La mitad                                                |
-| Intervalo de reporte                     | 10 minutos                                              |
-| Margen antes de "aire excedido"          | 3 minutos                                               |
-| Aviso antes del retorno                  | 3 minutos                                               |
-| Cilindros seguidos antes de descanso     | 2                                                       |
-| Horas continuas antes de sugerir relevo  | 4                                                       |
-| Aviso antes del fin del periodo          | 15 minutos                                              |
-| Cilindro de la demo                      | 4500 psi, 45 minutos (65 pie³, 1841 L), reserva al 33 % |
+| Parámetro                                | Valor                                                                                                          |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Consumo supuesto hasta el primer reporte | 60 L/min                                                                                                       |
+| Aire útil que se guarda para salir       | La mitad                                                                                                       |
+| Intervalo de reporte                     | 10 minutos                                                                                                     |
+| Margen antes de "aire excedido"          | 3 minutos                                                                                                      |
+| Aviso antes del retorno                  | 3 minutos                                                                                                      |
+| Cilindros seguidos antes de descanso     | 2                                                                                                              |
+| Horas continuas antes de sugerir relevo  | 4                                                                                                              |
+| Aviso antes del fin del periodo          | 15 minutos                                                                                                     |
+| Cilindros de la demo                     | 4500 psi de 45 minutos (1841 L) y de 60 minutos (2464 L), reserva al 33 %. La 3ª, la 4ª y la 7ª usan los de 60 |
 
 ## Nomenclatura de material mayor
 
 El código de un carro es la letra de su tipo seguida del número de su compañía: B-1 es el carro
 bomba de la Primera Compañía. La demo usa las letras del Cuerpo de Bomberos de Concepción.
 
-| Letra | Tipo de carro                                     |
-| ----- | ------------------------------------------------- |
-| B     | Carro bomba                                       |
-| BX    | Carro bomba de apoyo (segundo socorro)            |
-| Q     | Carro portaescalas y salvamento                   |
-| M     | Carro con escala telescópica                      |
-| R     | Carro de rescate vehicular                        |
-| RX    | Carro de rescate de apoyo (segundo socorro)       |
-| RH    | Carro de rescate especializado                    |
-| H     | Carro de materiales peligrosos                    |
-| Z     | Carro cisterna                                    |
-| F     | Vehículo forestal 4x4                             |
-| K     | Camioneta de apoyo (por confirmar)                |
-| X     | Carro de comando y comunicaciones (por confirmar) |
-| UT    | Unidad de transporte (por confirmar)              |
+| Letra | Tipo de carro                                                          |
+| ----- | ---------------------------------------------------------------------- |
+| B     | Carro bomba                                                            |
+| BX    | Carro bomba de apoyo (segundo socorro)                                 |
+| Q     | Carro portaescalas y salvamento                                        |
+| M     | Carro con escala telescópica                                           |
+| R     | Carro de rescate vehicular                                             |
+| RX    | Carro de rescate de apoyo (segundo socorro)                            |
+| RH    | Carro de rescate especializado                                         |
+| H     | Carro de materiales peligrosos                                         |
+| Z     | Carro cisterna                                                         |
+| F     | Vehículo forestal 4x4                                                  |
+| K     | Camioneta de comandancia                                               |
+| X     | Carro de comando y comunicaciones                                      |
+| UT    | Unidad utilitaria, para cerros y zonas de difícil acceso para un carro |
 
 ## Glosario
 

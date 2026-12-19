@@ -53,6 +53,10 @@ Valores de las fichas técnicas de los fabricantes (3M Scott y MSA):
 2013). La norma NFPA 1970 de 2025, que reemplaza a la 1981, ajusta ese punto según el volumen del
 cilindro: conviene revisarlo con el fabricante del equipo.
 
+En el Cuerpo conviven los de 45 y 60 minutos, y SIGCI los ofrece primero al registrar un ingreso. La
+demo mezcla ambos: una misma pareja puede entrar con cilindros distintos, y cada integrante tiene su
+propia hora de retorno.
+
 SIGCI parte del aire libre que declara el fabricante, no del volumen físico del cilindro: a 4500 psi
 el aire no se comprime como un gas ideal, y el aire libre ya lo considera.
 
