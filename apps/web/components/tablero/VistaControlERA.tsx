@@ -15,6 +15,7 @@ import {
   minutosEntre,
   nombreVoluntario,
   personalEnEscena,
+  type Cilindro,
 } from '@sigci/core';
 import { useMemo, useState } from 'react';
 import { equiposDentro, type MiembroEvaluado } from '@/lib/equipos';
@@ -149,7 +150,9 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
   const [presion2, setPresion2] = useState('300');
   const [sectorId, setSectorId] = useState('');
   const [tarea, setTarea] = useState('Ataque y enfriamiento');
-  const [cilindro, setCilindro] = useState(2);
+  const [cilindro1, setCilindro1] = useState(0);
+  /** null: el integrante 2 lleva el mismo cilindro que el 1. */
+  const [cilindro2, setCilindro2] = useState<number | null>(null);
   const [equipo, setEquipo] = useState('');
   const [error, setError] = useState('');
 
@@ -167,19 +170,20 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
 
   const registrar = (e: React.FormEvent) => {
     e.preventDefault();
-    const c = CILINDROS[cilindro]!;
     const miembros = [
-      { id: integrante1, presion: Number(presion1) },
-      ...(integrante2 ? [{ id: integrante2, presion: Number(presion2) }] : []),
+      { id: integrante1, presion: Number(presion1), c: CILINDROS[cilindro1]! },
+      ...(integrante2
+        ? [{ id: integrante2, presion: Number(presion2), c: CILINDROS[cilindro2 ?? cilindro1]! }]
+        : []),
     ];
     if (!integrante1) return setError('Elige al menos un integrante.');
     if (integrante1 === integrante2)
       return setError('Los integrantes deben ser personas distintas.');
     if (!sectorElegido) return setError('Define un sector antes de registrar ingresos.');
-    for (const m of miembros) {
-      if (!(m.presion > c.reservaBar && m.presion <= c.presionNominalBar * 1.05)) {
+    for (const [n, m] of miembros.entries()) {
+      if (!(m.presion > m.c.reservaBar && m.presion <= m.c.presionNominalBar * 1.05)) {
         return setError(
-          `La presión debe estar entre ${Math.ceil(c.reservaBar)} y ${Math.round(c.presionNominalBar)} bar para este cilindro.`,
+          `La presión del integrante ${n + 1} debe estar entre ${Math.ceil(m.c.reservaBar)} y ${Math.round(m.c.presionNominalBar)} bar para su cilindro.`,
         );
       }
     }
@@ -191,13 +195,14 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
         equipo: codigo,
         sectorId: sectorElegido,
         tarea: tarea.trim() || 'Sin tarea',
-        cilindro: c,
+        cilindro: m.c,
         presionBar: m.presion,
       });
     }
     setError('');
     setIntegrante1('');
     setIntegrante2('');
+    setCilindro2(null);
     setEquipo('');
   };
 
@@ -217,13 +222,29 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
           ))}
         </Selector>
       </Campo>
-      <Campo etiqueta="Presión de ingreso, integrante 1 (bar)">
-        <Entrada
-          inputMode="numeric"
-          value={presion1}
-          onChange={(e) => setPresion1(e.target.value.replace(/[^\d]/g, ''))}
-        />
-      </Campo>
+      <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3">
+        <Campo etiqueta="Presión (bar)">
+          <Entrada
+            inputMode="numeric"
+            aria-label="Presión de ingreso del integrante 1 (bar)"
+            value={presion1}
+            onChange={(e) => setPresion1(e.target.value.replace(/[^\d]/g, ''))}
+          />
+        </Campo>
+        <Campo etiqueta="Cilindro">
+          <Selector
+            aria-label="Cilindro del integrante 1"
+            value={cilindro1}
+            onChange={(e) => setCilindro1(Number(e.target.value))}
+          >
+            {CILINDROS.map((c, i) => (
+              <option key={c.nombre} value={i}>
+                {opcionCilindro(c)}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+      </div>
       <Campo etiqueta="Integrante 2 (opcional)">
         <Selector value={integrante2} onChange={(e) => setIntegrante2(e.target.value)}>
           <option value="">Sin segundo integrante</option>
@@ -237,13 +258,29 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
         </Selector>
       </Campo>
       {integrante2 ? (
-        <Campo etiqueta="Presión de ingreso, integrante 2 (bar)">
-          <Entrada
-            inputMode="numeric"
-            value={presion2}
-            onChange={(e) => setPresion2(e.target.value.replace(/[^\d]/g, ''))}
-          />
-        </Campo>
+        <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3">
+          <Campo etiqueta="Presión (bar)">
+            <Entrada
+              inputMode="numeric"
+              aria-label="Presión de ingreso del integrante 2 (bar)"
+              value={presion2}
+              onChange={(e) => setPresion2(e.target.value.replace(/[^\d]/g, ''))}
+            />
+          </Campo>
+          <Campo etiqueta="Cilindro">
+            <Selector
+              aria-label="Cilindro del integrante 2"
+              value={cilindro2 ?? cilindro1}
+              onChange={(e) => setCilindro2(Number(e.target.value))}
+            >
+              {CILINDROS.map((c, i) => (
+                <option key={c.nombre} value={i}>
+                  {opcionCilindro(c)}
+                </option>
+              ))}
+            </Selector>
+          </Campo>
+        </div>
       ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Campo etiqueta="Equipo">
@@ -266,15 +303,6 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
       <Campo etiqueta="Tarea">
         <Entrada value={tarea} onChange={(e) => setTarea(e.target.value)} />
       </Campo>
-      <Campo etiqueta="Cilindro">
-        <Selector value={cilindro} onChange={(e) => setCilindro(Number(e.target.value))}>
-          {CILINDROS.map((c, i) => (
-            <option key={c.nombre} value={i}>
-              {c.nombre}
-            </option>
-          ))}
-        </Selector>
-      </Campo>
       {error ? (
         <p role="alert" className="text-sm font-semibold text-critico-fuerte">
           {error}
@@ -286,6 +314,9 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
     </form>
   );
 }
+
+/** El campo ya se llama "Cilindro": la opción muestra solo lo que distingue a cada uno. */
+const opcionCilindro = (c: Cilindro) => (c.corto ?? c.nombre).replace(/^Cilindro (de )?/, '');
 
 export function VistaControlERA({ sim, foco }: { sim: Simulacion; foco?: string }) {
   const { estado, ahora, config } = sim;

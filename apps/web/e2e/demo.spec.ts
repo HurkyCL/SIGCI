@@ -42,6 +42,22 @@ test('el control de ERA registra un ingreso y queda en la bitácora', async ({ p
   await expect(page.getByRole('main').getByText(`(equipo ${codigo})`).first()).toBeVisible();
 });
 
+test('un binomio puede entrar con cilindros de 45 y de 60 minutos', async ({ page }) => {
+  await abrirDemoEn(page, 30);
+  await pestana(page, 'Control de ERA').click();
+
+  const codigo = await page.getByLabel('Equipo', { exact: true }).getAttribute('placeholder');
+  await page.getByLabel('Integrante 1', { exact: true }).selectOption({ index: 1 });
+  await page.getByLabel('Integrante 2 (opcional)').selectOption({ index: 1 });
+  await expect(page.getByLabel('Cilindro del integrante 2')).toHaveValue('0');
+  await page.getByLabel('Cilindro del integrante 2').selectOption({ label: '60 min' });
+  await page.getByRole('button', { name: 'Registrar ingreso' }).click();
+
+  const tarjeta = page.locator(`#equipo-${codigo}`);
+  await expect(tarjeta.getByText(/^Cilindro de 45 min/)).toBeVisible();
+  await expect(tarjeta.getByText(/^Cilindro de 60 min/)).toBeVisible();
+});
+
 test('el CI traspasa el mando, inicia un periodo y define un sector', async ({ page }) => {
   await abrirDemoEn(page, 30);
   await pestana(page, 'Mando').click();

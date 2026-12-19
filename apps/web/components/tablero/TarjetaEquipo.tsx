@@ -52,9 +52,10 @@ export function FilaMiembro({
         etiqueta={`Aire útil restante de ${nombre}`}
       />
       <span className="text-[0.8125rem] text-tinta-2">
+        {ingreso.cilindro.corto ?? ingreso.cilindro.nombre},{' '}
         {ev.fuenteConsumo === 'observado'
-          ? `Consume ${Math.round(ev.consumoLmin)} L/min`
-          : `Consumo supuesto ${Math.round(ev.consumoLmin)} L/min`}
+          ? `consume ${Math.round(ev.consumoLmin)} L/min`
+          : `consumo supuesto ${Math.round(ev.consumoLmin)} L/min`}
       </span>
       {acciones ? <div className="-ml-2">{acciones}</div> : null}
     </li>
