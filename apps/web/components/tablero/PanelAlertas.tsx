@@ -2,6 +2,7 @@
 
 import { formatearDuracion, minutosEntre, type Alerta, type Instante } from '@sigci/core';
 import { CircleCheck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { COLOR_TONO, SEVERIDAD, cx } from '@/components/ui/estado';
 
 function hace(desde: Instante | undefined, ahora: Instante): string | undefined {
@@ -10,6 +11,33 @@ function hace(desde: Instante | undefined, ahora: Instante): string | undefined 
   if (m < 0) return undefined;
   if (m < 1) return 'recién';
   return `hace ${formatearDuracion(m)}`;
+}
+
+/**
+ * Texto para lectores de pantalla cuando aparece una alerta crítica nueva (o una alerta sube a
+ * crítica). No anuncia las que ya estaban al abrir la página, para no leer todo de golpe.
+ */
+function useAnuncioCriticas(alertas: Alerta[]): string {
+  const vistas = useRef<Set<string> | null>(null);
+  const [anuncio, setAnuncio] = useState('');
+
+  useEffect(() => {
+    const criticas = alertas.filter((a) => a.severidad === 'critica');
+    const clave = (a: Alerta) => `${a.id}:${a.severidad}`;
+    if (vistas.current === null) {
+      vistas.current = new Set(criticas.map(clave));
+      return;
+    }
+    const nuevas = criticas.filter((a) => !vistas.current!.has(clave(a)));
+    for (const a of criticas) vistas.current.add(clave(a));
+    if (nuevas.length === 1) setAnuncio(`Alerta crítica: ${nuevas[0]!.titulo}`);
+    else if (nuevas.length > 1)
+      setAnuncio(
+        `${nuevas.length} alertas críticas nuevas: ${nuevas.map((a) => a.titulo).join('. ')}`,
+      );
+  }, [alertas]);
+
+  return anuncio;
 }
 
 export function PanelAlertas({
@@ -22,6 +50,7 @@ export function PanelAlertas({
   alElegir: (a: Alerta) => void;
 }) {
   const criticas = alertas.filter((a) => a.severidad === 'critica').length;
+  const anuncio = useAnuncioCriticas(alertas);
   const atencion = alertas.filter((a) => a.severidad === 'atencion').length;
 
   return (
@@ -33,6 +62,9 @@ export function PanelAlertas({
         <h2 id="titulo-alertas" className="rotulo text-[1.5rem] font-semibold">
           Alertas
         </h2>
+        <p className="sr-only" role="alert">
+          {anuncio}
+        </p>
         <p className="text-sm text-tinta-2" role="status">
           {alertas.length === 0
             ? 'Ninguna'
