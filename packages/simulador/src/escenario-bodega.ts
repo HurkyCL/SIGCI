@@ -59,7 +59,7 @@ export const SECTORES_DEMO: Sector[] = [
     id: 's-d',
     nombre: 'Abastecimiento',
     zona: 'fria',
-    descripcion: 'Grifos, aljibes y líneas de alimentación',
+    descripcion: 'Grifos, carros cisterna y líneas de alimentación',
   },
 ];
 
@@ -78,40 +78,39 @@ const PLAN_UNIDADES: PlanUnidad[] = [
     retiro: 330,
   },
   {
-    unidadId: 'u-b2',
+    unidadId: 'u-b4',
     llegada: 9,
     asignacion: { min: 11, sectorId: 's-b', tarea: 'Ataque interior por el acceso poniente' },
     retiro: 200,
   },
   {
-    unidadId: 'u-m3',
+    unidadId: 'u-q3',
     llegada: 11,
-    asignacion: { min: 14, sectorId: 's-a', tarea: 'Ventilación de techumbre y ataque elevado' },
+    asignacion: { min: 14, sectorId: 's-a', tarea: 'Ventilación de techumbre y salvamento' },
     retiro: 300,
   },
   {
-    unidadId: 'u-b4',
+    unidadId: 'u-b6',
     llegada: 13,
     asignacion: { min: 16, sectorId: 's-c', tarea: 'Línea de protección a la bodega vecina' },
     retiro: 310,
   },
   {
-    unidadId: 'u-r5',
+    unidadId: 'u-r3',
     llegada: 15,
     asignacion: { min: 17, sectorId: 's-b', tarea: 'Apertura de accesos e iluminación' },
     retiro: 260,
   },
-  { unidadId: 'u-j1', llegada: 19 },
   {
-    unidadId: 'u-b6',
+    unidadId: 'u-b5',
     llegada: 21,
     asignacion: { min: 24, sectorId: 's-d', tarea: 'Abastecimiento desde grifo alternativo' },
     retiro: 320,
   },
   {
-    unidadId: 'u-a4',
+    unidadId: 'u-z1',
     llegada: 44,
-    asignacion: { min: 46, sectorId: 's-d', tarea: 'Abastecimiento con aljibe' },
+    asignacion: { min: 46, sectorId: 's-d', tarea: 'Abastecimiento con carro cisterna' },
     retiro: 290,
   },
   {
@@ -120,6 +119,9 @@ const PLAN_UNIDADES: PlanUnidad[] = [
     asignacion: { min: 188, sectorId: 's-a', tarea: 'Relevo en el frente norte' },
   },
 ];
+
+/** La Comandancia llega en su vehículo, sin dotación de carro. */
+const LLEGADA_COMANDANCIA = { minuto: 19, voluntarios: ['v-cmd-1', 'v-cmd-2', 'v-cmd-3'] };
 
 /** Equipos bajo ERA que cada sector necesita en cada minuto. */
 function demandaEquipos(sectorId: Id, t: number): number {
@@ -214,11 +216,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       voluntarios.set(v.id, {
         id: v.id,
         unidadId: plan.unidadId,
-        puedeERA:
-          v.certificaciones.includes('ERA') &&
-          !esOficialACargo &&
-          unidad.tipo !== 'A' &&
-          unidad.tipo !== 'J',
+        puedeERA: v.certificaciones.includes('ERA') && !esOficialACargo && unidad.tipo !== 'Z',
         estado: 'ausente',
         cilindrosDesdeDescanso: 0,
         disponibleDesde: Number.POSITIVE_INFINITY,
@@ -235,6 +233,16 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     return id;
   };
   const capitanB1 = primerConCargo('u-b1', ['Capitán', 'Capitana']);
+  for (const id of LLEGADA_COMANDANCIA.voluntarios) {
+    voluntarios.set(id, {
+      id,
+      unidadId: '',
+      puedeERA: false,
+      estado: 'ausente',
+      cilindrosDesdeDescanso: 0,
+      disponibleDesde: Number.POSITIVE_INFINITY,
+    });
+  }
   const comandante = 'v-cmd-1';
   const segundoComandante = 'v-cmd-2';
 
@@ -254,6 +262,13 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       },
     }),
   );
+
+  programar(LLEGADA_COMANDANCIA.minuto, () => {
+    for (const id of LLEGADA_COMANDANCIA.voluntarios) {
+      emitir('PERSONAL_LLEGO', LLEGADA_COMANDANCIA.minuto, 'recursos', { voluntarioId: id });
+      voluntarios.get(id)!.estado = 'disponible';
+    }
+  });
 
   for (const plan of PLAN_UNIDADES) {
     programar(plan.llegada, () => {
@@ -344,7 +359,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   );
   programar(23, () =>
     emitir('NOTA', 23, 'comandante', {
-      texto: 'Se solicita a la Central un aljibe y el apoyo de la 6ª Compañía',
+      texto: 'Se solicita a la Central un carro cisterna y el apoyo de la 5ª Compañía',
     }),
   );
   programar(26, () =>
@@ -373,7 +388,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   programar(47, () =>
     emitir('FACTOR_RESUELTO', 47, 'recursos', {
       factorId: 'f-grifo',
-      nota: 'Abastecimiento asegurado con el aljibe A-4 y un grifo alternativo',
+      nota: 'Abastecimiento asegurado con el Z-1 y un grifo alternativo',
     }),
   );
 
@@ -417,14 +432,14 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   });
   programar(72, () => {
     emitir('UNIDAD_ESTADO', 72, 'comandante', {
-      unidadId: 'u-b2',
+      unidadId: 'u-b4',
       estado: 'asignado',
       sectorId: 's-a',
       tarea: 'Ataque defensivo desde el exterior',
     });
-    sectorDeUnidad.set('u-b2', 's-a');
-    emitir('UNIDAD_ESTADO', 72.2, 'comandante', { unidadId: 'u-r5', estado: 'en_concentracion' });
-    sectorDeUnidad.set('u-r5', undefined);
+    sectorDeUnidad.set('u-b4', 's-a');
+    emitir('UNIDAD_ESTADO', 72.2, 'comandante', { unidadId: 'u-r3', estado: 'en_concentracion' });
+    sectorDeUnidad.set('u-r3', undefined);
   });
   programar(95, () => {
     emitir('FACTOR_RESUELTO', 95, 'comandante', {
@@ -432,7 +447,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       nota: 'Zona de colapso delimitada; se mantiene el ataque defensivo',
     });
     const lesionado = [...voluntarios.values()].find(
-      (v) => v.estado === 'disponible' && v.puedeERA && v.unidadId === 'u-b2',
+      (v) => v.estado === 'disponible' && v.puedeERA && v.unidadId === 'u-b4',
     );
     if (lesionado) {
       emitir('FACTOR_REGISTRADO', 95.2, 'recursos', {
@@ -475,27 +490,27 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         categoria: 'material_mayor',
         origen: 'interno',
         severidad: 'atencion',
-        descripcion: 'B-6 con falla en la bomba; el abastecimiento pasa al A-4',
+        descripcion: 'B-5 con falla en la bomba; el abastecimiento pasa al Z-1',
         sectorId: 's-d',
       },
     });
-    emitir('UNIDAD_ESTADO', 140.2, 'recursos', { unidadId: 'u-b6', estado: 'fuera_de_servicio' });
+    emitir('UNIDAD_ESTADO', 140.2, 'recursos', { unidadId: 'u-b5', estado: 'fuera_de_servicio' });
   });
   programar(150, () => {
     emitir('FASE_CAMBIADA', 150, 'comandante', { fase: 'controlado' });
     emitir('NOTA', 150.3, 'comandante', {
       texto: 'Incendio controlado. Se inicia enfriamiento y remoción.',
     });
-    emitir('UNIDAD_ESTADO', 151, 'comandante', { unidadId: 'u-m3', estado: 'en_concentracion' });
-    sectorDeUnidad.set('u-m3', undefined);
+    emitir('UNIDAD_ESTADO', 151, 'comandante', { unidadId: 'u-q3', estado: 'en_concentracion' });
+    sectorDeUnidad.set('u-q3', undefined);
   });
   programar(175, () => {
     emitir('FACTOR_RESUELTO', 175, 'recursos', {
       factorId: 'f-b6',
-      nota: 'Falla reparada; B-6 operativo',
+      nota: 'Falla reparada; B-5 operativo',
     });
     emitir('UNIDAD_ESTADO', 175.3, 'recursos', {
-      unidadId: 'u-b6',
+      unidadId: 'u-b5',
       estado: 'asignado',
       sectorId: 's-d',
       tarea: 'Abastecimiento desde grifo alternativo',
@@ -576,7 +591,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         ingresoId: `era-${String(ingresosCreados).padStart(3, '0')}`,
         voluntarioId: v.id,
         presionIngreso: Math.round(rnd.entre(295, 310)),
-        consumoLmin: rnd.entre(38, 62),
+        consumoLmin: rnd.entre(45, 80),
       };
     });
     const minutosARetorno = Math.min(

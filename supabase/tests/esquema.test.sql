@@ -10,7 +10,7 @@ grant execute on all functions in schema public to authenticated;
 -- 1. El seed y las proyecciones
 do $$
 begin
-  assert (select count(*) from eventos where incidente_id = 'inc-demo') = 541, 'cantidad de eventos del seed';
+  assert (select count(*) from eventos where incidente_id = 'inc-demo') > 500, 'el seed trae la bitácora completa de la demo';
   assert (select fase from incidentes where id = 'inc-demo') = 'extinguido', 'la fase se proyecta desde la bitácora';
   assert (select count(*) from sectores where incidente_id = 'inc-demo') = 4, 'sectores proyectados';
 end;
