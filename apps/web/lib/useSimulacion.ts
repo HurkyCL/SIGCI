@@ -16,7 +16,7 @@ import {
   type RolUsuario,
   type TipoEvento,
 } from '@sigci/core';
-import { generarIncidenteDemo } from '@sigci/simulador';
+import { cederControl, generarIncidenteDemo } from '@sigci/simulador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 /** Momentos del escenario a los que se puede saltar desde la barra de la demo. */
@@ -78,7 +78,11 @@ export function useSimulacion(): Simulacion {
   // Se redondea al segundo para no recalcular más de lo necesario.
   const ahora = demo.inicio + Math.floor(minuto * 60) * 1000;
 
-  const todos = useMemo(() => [...demo.eventos, ...propios], [demo.eventos, propios]);
+  // El guion cede el control de lo que el usuario intervino, para no generar eventos imposibles.
+  const todos = useMemo(
+    () => [...cederControl(demo.eventos, propios), ...propios],
+    [demo.eventos, propios],
+  );
   const estado = useMemo(
     () => proyectar(todos, demo.catalogo, ahora),
     [todos, demo.catalogo, ahora],
