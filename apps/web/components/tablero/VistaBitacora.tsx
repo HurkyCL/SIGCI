@@ -27,7 +27,7 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
     <div className="flex flex-col gap-5">
       <Seccion
         titulo="Bitácora"
-        descripcion={`${entradas.length} registros. Nada se borra ni se edita: las correcciones se agregan como registros nuevos, con hora y autor.`}
+        descripcion={`${entradas.length} registros. Nada se borra ni se edita: las correcciones se agregan como registros nuevos, con hora y autor. Los ingresos, reportes y salidas de un mismo equipo se muestran juntos.`}
         acciones={
           <Boton variante="secundario" onClick={() => window.print()}>
             <Printer aria-hidden size={17} />

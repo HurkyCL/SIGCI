@@ -130,3 +130,44 @@ describe('proyectar', () => {
     expect(bitacora[3]?.titulo).toBe('Ana Rojas asume el mando');
   });
 });
+
+describe('generarBitacora agrupada', () => {
+  const binomio = () => [
+    ...eventosBase(),
+    evento('UNIDAD_LLEGO', min(6), 'recursos', { unidadId: 'u-b3', dotacion: ['v3', 'v4'] }),
+    evento('ERA_INGRESO', min(10), 'control_era', {
+      ingresoId: 'i1',
+      voluntarioId: 'v3',
+      equipo: 'E-1',
+      sectorId: 's-int',
+      tarea: 'Ataque',
+      cilindro: CILINDRO_EN,
+      presionBar: 300,
+    }),
+    evento('ERA_INGRESO', min(10), 'control_era', {
+      ingresoId: 'i2',
+      voluntarioId: 'v4',
+      equipo: 'E-1',
+      sectorId: 's-int',
+      tarea: 'Ataque',
+      cilindro: CILINDRO_EN,
+      presionBar: 290,
+    }),
+    evento('ERA_REPORTE', min(18), 'control_era', { ingresoId: 'i1', presionBar: 240 }),
+    evento('ERA_REPORTE', min(18), 'control_era', { ingresoId: 'i2', presionBar: 235 }),
+  ];
+
+  it('junta en una entrada el ingreso y el reporte de un binomio', () => {
+    const entradas = generarBitacora(proyectar(binomio(), catalogo));
+    const era = entradas.filter((e) => e.categoria === 'era');
+    expect(era).toHaveLength(2);
+    expect(era[0]?.titulo).toBe('Ingresa el equipo E-1 a Interior');
+    expect(era[0]?.detalle).toBe('Marta Díaz con 300 bar y Pedro Vera con 290 bar. Tarea: Ataque.');
+    expect(era[1]?.detalle).toBe('Marta Díaz 240 bar y Pedro Vera 235 bar.');
+  });
+
+  it('sin agrupar conserva una entrada por evento', () => {
+    const entradas = generarBitacora(proyectar(binomio(), catalogo), { agruparERA: false });
+    expect(entradas.filter((e) => e.categoria === 'era')).toHaveLength(4);
+  });
+});
