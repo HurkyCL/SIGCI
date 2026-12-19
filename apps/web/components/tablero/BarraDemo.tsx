@@ -2,6 +2,7 @@
 
 import { formatearHora } from '@sigci/core';
 import { Pause, Play } from 'lucide-react';
+import Link from 'next/link';
 import { MOMENTOS_CLAVE, VELOCIDADES, type Simulacion, type Velocidad } from '@/lib/useSimulacion';
 import { cx } from '@/components/ui/estado';
 
@@ -79,6 +80,12 @@ export function BarraDemo({ sim }: { sim: Simulacion }) {
             ))}
           </select>
         </label>
+        <Link
+          href="/manual"
+          className="rounded-md px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
+        >
+          Manual de uso
+        </Link>
       </div>
     </div>
   );

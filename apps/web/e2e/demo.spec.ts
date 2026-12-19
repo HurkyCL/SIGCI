@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Abre la demo, la pausa y la deja en el minuto indicado. */
+/** Abre la demo sin la bienvenida, la pausa y la deja en el minuto indicado. */
 async function abrirDemoEn(page: Page, minuto: number) {
+  await page.addInitScript(() => window.localStorage.setItem('sigci:bienvenida-v1', 'vista'));
   await page.goto('/demo');
   await page.getByLabel('Pausar la simulación').click();
   await page.getByLabel('Avance de la simulación').fill(String(minuto));
@@ -88,4 +89,45 @@ test('el tablero se puede usar en un celular @celular', async ({ page }) => {
   ).toBeVisible();
   await pestana(page, 'Control de ERA').click();
   await expect(page.getByRole('heading', { name: /Equipos dentro/ })).toBeVisible();
+});
+
+test('la bienvenida aparece solo la primera vez y deja la demo en pausa @celular', async ({
+  page,
+}) => {
+  await page.goto('/demo');
+  const dialogo = page.getByRole('dialog', { name: 'Así se lee el tablero' });
+  await expect(dialogo).toBeVisible();
+  await expect(page.getByLabel('Reanudar la simulación')).toBeAttached();
+
+  await dialogo.getByRole('button', { name: 'Empezar la demo' }).click();
+  await expect(dialogo).toBeHidden();
+  await expect(page.getByLabel('Pausar la simulación')).toBeAttached();
+
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Incendio en bodega de neumáticos' }),
+  ).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('cada vista se describe y enlaza a su sección del manual', async ({ page }) => {
+  await abrirDemoEn(page, 30);
+  await pestana(page, 'Control de ERA').click();
+  await expect(page.getByText(/La usa el control de ERA/)).toBeVisible();
+  await page.getByRole('link', { name: 'Ver en el manual' }).click();
+
+  await expect(page).toHaveURL(/\/manual#control-de-era$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Manual de uso de SIGCI');
+  await expect(page.locator('#control-de-era')).toBeInViewport();
+  for (const seccion of [
+    'Tablero',
+    'Mando',
+    'Recursos',
+    'Factores',
+    'Bitácora',
+    'Alertas',
+    'Glosario',
+  ]) {
+    await expect(page.getByRole('heading', { level: 2, name: seccion, exact: true })).toBeVisible();
+  }
 });

@@ -56,6 +56,12 @@ export default function Inicio() {
           <Link href="/demo" className="rounded-md px-3 py-2 text-marcador hover:bg-marcador-suave">
             Demo
           </Link>
+          <Link
+            href="/manual"
+            className="rounded-md px-3 py-2 text-marcador hover:bg-marcador-suave"
+          >
+            Manual
+          </Link>
           <a
             href={REPOSITORIO}
             className="rounded-md px-3 py-2 text-marcador hover:bg-marcador-suave"
@@ -92,7 +98,11 @@ export default function Inicio() {
             </div>
             <p className="text-sm text-tinta-2">
               La demo reproduce un incendio ficticio de seis horas en una bodega de neumáticos.
-              Puedes pausarla, adelantarla y registrar tus propias acciones.
+              Puedes pausarla, adelantarla y registrar tus propias acciones. El{' '}
+              <Link href="/manual" className="font-semibold text-marcador hover:underline">
+                manual de uso
+              </Link>{' '}
+              explica cada vista.
             </p>
           </div>
 

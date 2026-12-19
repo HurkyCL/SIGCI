@@ -1,10 +1,12 @@
 'use client';
 
 import { factoresActivos, type Alerta } from '@sigci/core';
-import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimulacion } from '@/lib/useSimulacion';
 import { cx } from '@/components/ui/estado';
 import { BarraDemo } from './BarraDemo';
+import { Bienvenida } from './Bienvenida';
 import { Encabezado } from './Encabezado';
 import { InformeImpresion } from './InformeImpresion';
 import { PanelAlertas } from './PanelAlertas';
@@ -17,10 +19,71 @@ import { VistaTablero } from './VistaTablero';
 
 type Vista = 'tablero' | 'mando' | 'era' | 'recursos' | 'factores' | 'bitacora';
 
+/** Para qué sirve cada vista y quién la usa, en una línea. Enlaza a su sección del manual. */
+const DESCRIPCION: Record<Vista, { texto: string; ancla: string }> = {
+  tablero: {
+    texto:
+      'La escena completa de un vistazo: quién está bajo ERA y cada sector con sus carros y equipos. Es la vista del CI.',
+    ancla: 'tablero',
+  },
+  mando: {
+    texto:
+      'Quién está a cargo, el periodo operacional con sus objetivos, los sectores y la fase del incidente. La usa el CI.',
+    ancla: 'mando',
+  },
+  era: {
+    texto:
+      'Ingresos, reportes y salidas de cada equipo, con el aire estimado de cada bombero. La usa el control de ERA.',
+    ancla: 'control-de-era',
+  },
+  recursos: {
+    texto:
+      'Carros y personal en la escena: estados, asignaciones, descansos y relevos. La usa el encargado de recursos.',
+    ancla: 'recursos',
+  },
+  factores: {
+    texto:
+      'Lo que cambia la emergencia, desde el clima hasta un lesionado. Cualquier rol puede registrarlos.',
+    ancla: 'factores',
+  },
+  bitacora: {
+    texto: 'Todo lo registrado, con hora y autor, y el informe para imprimir.',
+    ancla: 'bitácora',
+  },
+};
+
+const CLAVE_BIENVENIDA = 'sigci:bienvenida-v1';
+
 export function TableroDemo() {
   const sim = useSimulacion();
   const [vista, setVista] = useState<Vista>('tablero');
   const [foco, setFoco] = useState<string>();
+  const [bienvenida, setBienvenida] = useState(false);
+  const { fijarReproduccion } = sim;
+
+  // La bienvenida aparece solo la primera vez; mientras está abierta, la demo queda en pausa.
+  useEffect(() => {
+    let vista = false;
+    try {
+      vista = window.localStorage.getItem(CLAVE_BIENVENIDA) !== null;
+    } catch {
+      vista = false;
+    }
+    if (!vista) {
+      setBienvenida(true);
+      fijarReproduccion(false);
+    }
+  }, [fijarReproduccion]);
+
+  const cerrarBienvenida = useCallback(() => {
+    setBienvenida(false);
+    fijarReproduccion(true);
+    try {
+      window.localStorage.setItem(CLAVE_BIENVENIDA, 'vista');
+    } catch {
+      // Sin almacenamiento disponible, la bienvenida volverá a aparecer: no es grave.
+    }
+  }, [fijarReproduccion]);
 
   useEffect(() => {
     if (!foco) return;
@@ -73,7 +136,7 @@ export function TableroDemo() {
           <div
             role="tablist"
             aria-label="Vistas del incidente"
-            className="mb-5 flex gap-1 overflow-x-auto border-b border-linea"
+            className="mb-3 flex gap-1 overflow-x-auto border-b border-linea"
           >
             {pestanas.map((p) => (
               <button
@@ -101,6 +164,16 @@ export function TableroDemo() {
             ))}
           </div>
 
+          <p className="mb-5 max-w-[80ch] text-[0.9375rem] text-tinta-2">
+            {DESCRIPCION[vista].texto}{' '}
+            <Link
+              href={`/manual#${DESCRIPCION[vista].ancla}`}
+              className="font-semibold text-marcador hover:underline"
+            >
+              Ver en el manual
+            </Link>
+          </p>
+
           <div role="tabpanel" id={`panel-${vista}`} aria-labelledby={`pestana-${vista}`}>
             {vista === 'tablero' ? <VistaTablero sim={sim} foco={foco} /> : null}
             {vista === 'mando' ? <VistaMando sim={sim} /> : null}
@@ -112,6 +185,7 @@ export function TableroDemo() {
         </main>
       </div>
       <InformeImpresion sim={sim} />
+      {bienvenida ? <Bienvenida alCerrar={cerrarBienvenida} /> : null}
     </div>
   );
 }

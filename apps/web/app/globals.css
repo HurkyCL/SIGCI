@@ -58,6 +58,68 @@
   }
 }
 
+/* Contenido del manual (HTML generado desde docs/manual.md) */
+@layer components {
+  .manual h2 {
+    font-family: var(--font-rotulo);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    margin: 2.75rem 0 0.75rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .manual h3 {
+    font-weight: 700;
+    margin: 1.75rem 0 0.5rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .manual p {
+    margin: 0.75rem 0;
+    line-height: 1.6;
+  }
+  .manual ul,
+  .manual ol {
+    margin: 0.75rem 0;
+    padding-left: 1.25rem;
+    line-height: 1.55;
+  }
+  .manual ul {
+    list-style: disc;
+  }
+  .manual ol {
+    list-style: decimal;
+  }
+  .manual li {
+    margin: 0.3rem 0;
+  }
+  .manual a {
+    color: var(--color-marcador);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .manual strong {
+    font-weight: 700;
+  }
+  .manual table {
+    display: block;
+    overflow-x: auto;
+    margin: 1rem 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .manual th,
+  .manual td {
+    border-bottom: 1px solid var(--color-linea);
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .manual th {
+    color: var(--color-tinta-2);
+    font-weight: 600;
+  }
+}
+
 @utility cifras {
   font-variant-numeric: tabular-nums;
 }

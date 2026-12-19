@@ -5,7 +5,7 @@ export function Boton({
   variante = 'secundario',
   className,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+}: React.ComponentProps<'button'> & {
   variante?: 'primario' | 'secundario' | 'peligro' | 'fantasma';
 }) {
   return (
