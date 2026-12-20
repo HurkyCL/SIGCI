@@ -174,11 +174,87 @@ test('la bitácora muestra la clave radial de cada registro', async ({ page }) =
 test('el manual muestra las capturas de cada vista', async ({ page }) => {
   await page.goto('/manual');
   const capturas = page.getByRole('main').locator('figure img');
-  await expect(capturas).toHaveCount(9);
+  await expect(capturas).toHaveCount(10);
   for (const img of await capturas.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect
       .poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
   }
+});
+
+test.describe('mapa táctico', () => {
+  test('un carro se mueve en el mapa y se conecta a un grifo', async ({ page }) => {
+    await abrirDemoEn(page, 30);
+    await pestana(page, 'Mapa').click();
+    await page.locator('[data-sel="unidad:u-b5"]').click();
+    const detalle = page.getByRole('complementary', { name: 'Detalle del mapa' });
+    await expect(detalle.getByRole('heading', { name: 'B-5' })).toBeVisible();
+
+    await detalle.getByRole('button', { name: 'Mover en el mapa' }).click();
+    const mapa = page.getByRole('application');
+    const caja = (await mapa.boundingBox())!;
+    await page.mouse.click(caja.x + caja.width * 0.2, caja.y + caja.height * 0.75);
+
+    await detalle.getByLabel('Conectar a un grifo').selectOption({ index: 1 });
+    await detalle.getByRole('button', { name: 'Conectar', exact: true }).click();
+
+    await pestana(page, 'Bitácora').click();
+    const registros = page.getByRole('tabpanel').locator('ol').first();
+    await expect(registros.getByText('B-5 cambia de posición')).toBeVisible();
+    await expect(registros.getByText(/^B-5 se conecta al grifo G-0\d$/).first()).toBeVisible();
+  });
+
+  test('un grifo sin agua genera una alerta crítica que lleva al mapa', async ({ page }) => {
+    await abrirDemoEn(page, 30);
+    await pestana(page, 'Mapa').click();
+    await page.getByRole('button', { name: /^G-04/ }).click();
+    const detalle = page.getByRole('complementary', { name: 'Detalle del mapa' });
+    await detalle.getByLabel('Informar estado').selectOption('sin_agua');
+    await detalle.getByRole('button', { name: 'Registrar estado' }).click();
+    await detalle.getByRole('button', { name: 'Cerrar' }).click();
+
+    await pestana(page, 'Tablero').click();
+    await alertas(page)
+      .getByRole('button', { name: /B-5 usa un grifo sin agua/ })
+      .click();
+    await expect(pestana(page, 'Mapa')).toHaveAttribute('aria-selected', 'true');
+    await expect(detalle.getByRole('heading', { name: 'Grifo G-04' })).toBeVisible();
+  });
+
+  test('el CI dibuja el área de un sector', async ({ page }) => {
+    await abrirDemoEn(page, 30);
+    await pestana(page, 'Mapa').click();
+    await page.locator('[data-sel="sector:s-d"] polygon').click();
+    await page.getByRole('button', { name: 'Dibujar el área de nuevo' }).click();
+
+    const mapa = page.getByRole('application');
+    const caja = (await mapa.boundingBox())!;
+    const terminar = page.getByRole('button', { name: 'Terminar el área' });
+    for (const [x, y] of [
+      [0.1, 0.3],
+      [0.3, 0.3],
+      [0.3, 0.8],
+    ]) {
+      await expect(terminar).toBeDisabled();
+      await page.mouse.click(caja.x + caja.width * x!, caja.y + caja.height * y!);
+    }
+    await terminar.click();
+
+    await pestana(page, 'Bitácora').click();
+    await expect(
+      page.getByRole('tabpanel').getByText('Se dibuja el área del sector Abastecimiento'),
+    ).toBeVisible();
+  });
+
+  test('el mapa se usa en un celular @celular', async ({ page }) => {
+    await abrirDemoEn(page, 60);
+    await pestana(page, 'Mapa').click();
+    await page.locator('[data-sel="unidad:u-b1"]').click();
+    await expect(
+      page
+        .getByRole('complementary', { name: 'Detalle del mapa' })
+        .getByRole('heading', { name: 'B-1' }),
+    ).toBeVisible();
+  });
 });
