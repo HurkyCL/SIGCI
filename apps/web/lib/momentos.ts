@@ -7,7 +7,7 @@ export interface MomentoClave {
   nombre: string;
   /** Qué se ve en ese momento, en una frase. */
   descripcion: string;
-  vista: 'tablero' | 'mando' | 'era' | 'recursos' | 'factores' | 'bitacora';
+  vista: 'tablero' | 'mapa' | 'mando' | 'era' | 'recursos' | 'factores' | 'bitacora';
   critico?: boolean;
 }
 
@@ -28,8 +28,8 @@ export const MOMENTOS_CLAVE: readonly MomentoClave[] = [
   {
     minuto: 70.5,
     nombre: 'Colapso de techumbre',
-    descripcion: 'El CI ordena salir del interior (7-8) y reasigna los carros.',
-    vista: 'factores',
+    descripcion: 'El CI ordena salir del interior (7-8) y marca el peligro en el mapa.',
+    vista: 'mapa',
   },
   {
     minuto: 132,

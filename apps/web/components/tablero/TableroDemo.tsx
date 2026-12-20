@@ -14,10 +14,12 @@ import { VistaBitacora } from './VistaBitacora';
 import { VistaControlERA } from './VistaControlERA';
 import { VistaFactores } from './VistaFactores';
 import { VistaMando } from './VistaMando';
+import { VistaMapa } from './VistaMapa';
+import type { Seleccion } from '@/components/mapa/MapaTactico';
 import { VistaRecursos } from './VistaRecursos';
 import { VistaTablero } from './VistaTablero';
 
-const VISTAS = ['tablero', 'mando', 'era', 'recursos', 'factores', 'bitacora'] as const;
+const VISTAS = ['tablero', 'mapa', 'mando', 'era', 'recursos', 'factores', 'bitacora'] as const;
 type Vista = (typeof VISTAS)[number];
 
 /** Para qué sirve cada vista y quién la usa, en una línea. Enlaza a su sección del manual. */
@@ -26,6 +28,11 @@ const DESCRIPCION: Record<Vista, { texto: string; ancla: string }> = {
     texto:
       'La escena completa de un vistazo: quién está bajo ERA y cada sector con sus carros y equipos. Es la vista del CI.',
     ancla: 'tablero',
+  },
+  mapa: {
+    texto:
+      'La escena en planta: sectores, carros, grifos y puntos clave. Aquí se ubican los carros, se conectan a un grifo y se dibujan los sectores.',
+    ancla: 'mapa',
   },
   mando: {
     texto:
@@ -59,6 +66,7 @@ export function TableroDemo() {
   const sim = useSimulacion();
   const [vista, setVista] = useState<Vista>('tablero');
   const [foco, setFoco] = useState<string>();
+  const [focoMapa, setFocoMapa] = useState<Seleccion>();
   const [bienvenida, setBienvenida] = useState(false);
   const { fijarReproduccion } = sim;
 
@@ -109,6 +117,7 @@ export function TableroDemo() {
 
   const pestanas: { id: Vista; etiqueta: string; cuenta?: number }[] = [
     { id: 'tablero', etiqueta: 'Tablero' },
+    { id: 'mapa', etiqueta: 'Mapa' },
     { id: 'mando', etiqueta: 'Mando' },
     { id: 'era', etiqueta: 'Control de ERA', cuenta: equiposDentro },
     { id: 'recursos', etiqueta: 'Recursos', cuenta: sim.resumen.unidadesEnEscena },
@@ -128,6 +137,9 @@ export function TableroDemo() {
           .getElementById(`equipo-${ingreso.equipo}`)
           ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
       );
+    } else if (ref?.tipo === 'grifo') {
+      setVista('mapa');
+      setFocoMapa({ tipo: 'grifo', id: ref.id });
     } else if (ref?.tipo === 'factor') setVista('factores');
     else if (ref?.tipo === 'personal') setVista('recursos');
     else if (a.tipo === 'era_proximo_retorno') setVista('era');
@@ -187,6 +199,7 @@ export function TableroDemo() {
 
           <div role="tabpanel" id={`panel-${vista}`} aria-labelledby={`pestana-${vista}`}>
             {vista === 'tablero' ? <VistaTablero sim={sim} foco={foco} /> : null}
+            {vista === 'mapa' ? <VistaMapa sim={sim} foco={focoMapa} /> : null}
             {vista === 'mando' ? <VistaMando sim={sim} /> : null}
             {vista === 'era' ? <VistaControlERA sim={sim} foco={foco} /> : null}
             {vista === 'recursos' ? <VistaRecursos sim={sim} /> : null}

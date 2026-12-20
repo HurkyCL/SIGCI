@@ -8,6 +8,8 @@ import {
   nombreClave,
   nombreVoluntario,
 } from '@sigci/core';
+import { MAPA_BASE_DEMO } from '@sigci/simulador';
+import { MapaTactico } from '@/components/mapa/MapaTactico';
 import type { Simulacion } from '@/lib/useSimulacion';
 
 /** Informe que solo aparece al imprimir (o guardar como PDF) desde la bitácora. */
@@ -58,6 +60,18 @@ export function InformeImpresion({ sim }: { sim: Simulacion }) {
         registraron {estado.ingresosERA.length} ingresos con ERA y {resumen.cilindrosConsumidos}{' '}
         cilindros consumidos.
       </p>
+
+      <h2 className="rotulo mt-4 text-[14pt] font-semibold">Croquis de la escena</h2>
+      <p className="mb-2">
+        Sectores, carros, grifos y puntos marcados a las {formatearHora(ahora)}.
+      </p>
+      <MapaTactico
+        estado={estado}
+        base={MAPA_BASE_DEMO}
+        estatico
+        tamanoFijo={{ w: 1000, h: 620 }}
+        className="aspect-[1000/620] w-full break-inside-avoid"
+      />
 
       <h2 className="rotulo mt-4 text-[14pt] font-semibold">Factores</h2>
       <ul className="mb-3">
