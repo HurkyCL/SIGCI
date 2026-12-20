@@ -33,7 +33,18 @@ export function cederControl(demo: readonly Evento[], usuario: readonly Evento[]
         for (const v of e.datos.dotacion) reclamar(`llegada:${v}`, e.en);
         break;
       case 'UNIDAD_ESTADO':
+        // Reasignar un carro también decide dónde queda: la demo deja de moverlo.
         reclamar(`unidad:${e.datos.unidadId}`, e.en);
+        reclamar(`ubicacion:${e.datos.unidadId}`, e.en);
+        break;
+      case 'UNIDAD_UBICADA':
+        reclamar(`ubicacion:${e.datos.unidadId}`, e.en);
+        break;
+      case 'GRIFO_ESTADO':
+        reclamar(`grifo:${e.datos.grifoId}`, e.en);
+        break;
+      case 'PUNTO_MARCADO':
+        reclamar(`punto:${e.datos.punto.id}`, e.en);
         break;
       case 'FACTOR_RESUELTO':
         reclamar(`factor:${e.datos.factorId}`, e.en);
@@ -104,6 +115,15 @@ export function cederControl(demo: readonly Evento[], usuario: readonly Evento[]
       }
       case 'UNIDAD_ESTADO':
         if (tomado(`unidad:${e.datos.unidadId}`, e.en)) continue;
+        break;
+      case 'UNIDAD_UBICADA':
+        if (tomado(`ubicacion:${e.datos.unidadId}`, e.en)) continue;
+        break;
+      case 'GRIFO_ESTADO':
+        if (tomado(`grifo:${e.datos.grifoId}`, e.en)) continue;
+        break;
+      case 'PUNTO_MARCADO':
+        if (tomado(`punto:${e.datos.punto.id}`, e.en)) continue;
         break;
       case 'FACTOR_RESUELTO':
         if (tomado(`factor:${e.datos.factorId}`, e.en)) continue;

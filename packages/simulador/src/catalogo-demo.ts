@@ -6,6 +6,7 @@ import {
   type Voluntario,
 } from '@sigci/core';
 import { Aleatorio } from './aleatorio';
+import { GRIFOS_DEMO } from './ciudad-demo';
 
 /**
  * Cuerpo de Bomberos FICTICIO para la demo.
@@ -240,5 +241,6 @@ export function crearCatalogoDemo(semilla = 2026): Catalogo {
     tiposUnidad: [...TIPOS_UNIDAD_REFERENCIA],
     unidades: UNIDADES_DEMO.map((u) => ({ ...u })),
     voluntarios,
+    grifos: GRIFOS_DEMO.map((g) => ({ ...g, ubicacion: { ...g.ubicacion } })),
   };
 }

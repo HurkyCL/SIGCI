@@ -79,4 +79,27 @@ describe('cederControl', () => {
     const original = proyectar(demo.eventos, demo.catalogo, minuto(150));
     expect(antes.ingresosERA).toEqual(original.ingresosERA);
   });
+
+  it('mover un carro en el mapa evita que el guion lo devuelva a su posición', () => {
+    // A los 72 minutos el guion mueve al B-4 al frente norte; el usuario lo movió antes.
+    const mover = evento('UNIDAD_UBICADA', minuto(40), 'recursos', {
+      unidadId: 'u-b4',
+      ubicacion: { lat: -36.8195, lng: -73.0445 },
+    });
+    const final = conAcciones([mover]);
+    expect(final.unidades.find((u) => u.unidadId === 'u-b4')?.ubicacion).toEqual({
+      lat: -36.8195,
+      lng: -73.0445,
+    });
+  });
+
+  it('informar un grifo deja de lado lo que el guion decía después sobre ese grifo', () => {
+    // El guion informa el G-02 con baja presión a los 22 minutos.
+    const informe = evento('GRIFO_ESTADO', minuto(20), 'recursos', {
+      grifoId: 'g-02',
+      estado: 'sin_agua',
+    });
+    const final = conAcciones([informe]);
+    expect(final.grifos.find((g) => g.grifoId === 'g-02')?.estado).toBe('sin_agua');
+  });
 });

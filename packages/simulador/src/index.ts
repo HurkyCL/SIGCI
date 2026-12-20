@@ -10,3 +10,13 @@ export {
   type IncidenteSimulado,
   type OpcionesEscenario,
 } from './escenario-bodega';
+export {
+  CENTRO_DEMO,
+  GRIFOS_DEMO,
+  MAPA_BASE_DEMO,
+  enMetros,
+  type CalleMapa,
+  type ConstruccionMapa,
+  type MapaBase,
+  type TipoConstruccion,
+} from './ciudad-demo';

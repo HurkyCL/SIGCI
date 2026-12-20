@@ -18,6 +18,7 @@ import {
 } from '@sigci/core';
 import { Aleatorio } from './aleatorio';
 import { crearCatalogoDemo } from './catalogo-demo';
+import { CENTRO_DEMO, areaRectangular, enMetros } from './ciudad-demo';
 
 /**
  * Escenario de demostración: incendio en una bodega de neumáticos (10-0-4) que dura 6 horas.
@@ -57,26 +58,42 @@ export const SECTORES_DEMO: Sector[] = [
     nombre: 'Frente norte',
     zona: 'caliente',
     descripcion: 'Fachada y acceso principal de la bodega',
+    geometria: areaRectangular(-58, 36, 58, 56),
   },
-  { id: 's-b', nombre: 'Interior', zona: 'caliente', descripcion: 'Nave de almacenamiento' },
+  {
+    id: 's-b',
+    nombre: 'Interior',
+    zona: 'caliente',
+    descripcion: 'Nave de almacenamiento',
+    geometria: areaRectangular(-50, -35, 50, 35),
+  },
   {
     id: 's-c',
     nombre: 'Exposición oriente',
     zona: 'tibia',
     descripcion: 'Bodega vecina expuesta al calor y al humo',
+    geometria: areaRectangular(54, -40, 142, 52),
   },
   {
     id: 's-d',
     nombre: 'Abastecimiento',
     zona: 'fria',
     descripcion: 'Grifos, carros cisterna y líneas de alimentación',
+    geometria: areaRectangular(-148, -80, -100, 80),
   },
 ];
 
 interface PlanUnidad {
   unidadId: Id;
   llegada: number;
-  asignacion?: { min: number; sectorId: Id; tarea: string };
+  asignacion?: {
+    min: number;
+    sectorId: Id;
+    tarea: string;
+    /** Dónde queda el carro, en metros desde el centro de la bodega. */
+    posicion: [este: number, norte: number];
+    grifoId?: Id;
+  };
   retiro?: number;
 }
 
@@ -84,49 +101,92 @@ const PLAN_UNIDADES: PlanUnidad[] = [
   {
     unidadId: 'u-b1',
     llegada: 6,
-    asignacion: { min: 8, sectorId: 's-a', tarea: 'Ataque inicial por el frente norte' },
+    asignacion: {
+      min: 8,
+      sectorId: 's-a',
+      tarea: 'Ataque inicial por el frente norte',
+      posicion: [-20, 65],
+      grifoId: 'g-02',
+    },
     retiro: 330,
   },
   {
     unidadId: 'u-b4',
     llegada: 9,
-    asignacion: { min: 11, sectorId: 's-b', tarea: 'Ataque interior por el acceso poniente' },
+    asignacion: {
+      min: 11,
+      sectorId: 's-b',
+      tarea: 'Ataque interior por el acceso poniente',
+      posicion: [-60, 14],
+    },
     retiro: 200,
   },
   {
     unidadId: 'u-q3',
     llegada: 11,
-    asignacion: { min: 14, sectorId: 's-a', tarea: 'Ventilación de techumbre y salvamento' },
+    asignacion: {
+      min: 14,
+      sectorId: 's-a',
+      tarea: 'Ventilación de techumbre y salvamento',
+      posicion: [26, 65],
+    },
     retiro: 300,
   },
   {
     unidadId: 'u-b6',
     llegada: 13,
-    asignacion: { min: 16, sectorId: 's-c', tarea: 'Línea de protección a la bodega vecina' },
+    asignacion: {
+      min: 16,
+      sectorId: 's-c',
+      tarea: 'Línea de protección a la bodega vecina',
+      posicion: [152, 0],
+      grifoId: 'g-05',
+    },
     retiro: 310,
   },
   {
     unidadId: 'u-r3',
     llegada: 15,
-    asignacion: { min: 17, sectorId: 's-b', tarea: 'Apertura de accesos e iluminación' },
+    asignacion: {
+      min: 17,
+      sectorId: 's-b',
+      tarea: 'Apertura de accesos e iluminación',
+      posicion: [-60, -48],
+    },
     retiro: 260,
   },
   {
     unidadId: 'u-b5',
     llegada: 21,
-    asignacion: { min: 24, sectorId: 's-d', tarea: 'Abastecimiento desde grifo alternativo' },
+    asignacion: {
+      min: 24,
+      sectorId: 's-d',
+      tarea: 'Abastecimiento desde grifo alternativo',
+      posicion: [-112, -50],
+      grifoId: 'g-04',
+    },
     retiro: 320,
   },
   {
     unidadId: 'u-z1',
     llegada: 44,
-    asignacion: { min: 46, sectorId: 's-d', tarea: 'Abastecimiento con carro cisterna' },
+    asignacion: {
+      min: 46,
+      sectorId: 's-d',
+      tarea: 'Abastecimiento con carro cisterna',
+      posicion: [-80, 64],
+    },
     retiro: 290,
   },
   {
     unidadId: 'u-b7',
     llegada: 185,
-    asignacion: { min: 188, sectorId: 's-a', tarea: 'Relevo en el frente norte' },
+    asignacion: {
+      min: 188,
+      sectorId: 's-a',
+      tarea: 'Relevo en el frente norte',
+      posicion: [10, 67],
+    },
   },
   // Va al final para no cambiar la dotación de los demás carros de la 1ª ni los sorteos.
   {
@@ -136,6 +196,7 @@ const PLAN_UNIDADES: PlanUnidad[] = [
       min: 15,
       sectorId: 's-c',
       tarea: 'Monitoreo de gases y control de escurrimiento',
+      posicion: [100, 44],
     },
     retiro: 335,
   },
@@ -288,7 +349,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         nombre: 'Incendio en bodega de neumáticos',
         clave: '10-0-4',
         direccion: 'Camino Los Aromos 4500, Ciudad Demo',
-        ubicacion: { lat: -33.4372, lng: -70.7461 },
+        ubicacion: CENTRO_DEMO,
       },
     }),
   );
@@ -322,6 +383,11 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
           tarea: a.tarea,
         });
         sectorDeUnidad.set(plan.unidadId, a.sectorId);
+        emitir('UNIDAD_UBICADA', a.min + 0.1, 'recursos', {
+          unidadId: plan.unidadId,
+          ubicacion: enMetros(...a.posicion),
+          ...(a.grifoId ? { grifoId: a.grifoId } : {}),
+        });
       });
     }
     if (plan.retiro !== undefined) {
@@ -347,7 +413,30 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
   );
   programar(7.5, () => {
     for (const sector of SECTORES_DEMO) emitir('SECTOR_DEFINIDO', 7.5, 'comandante', { sector });
+    emitir('PUNTO_MARCADO', 7.6, 'comandante', {
+      punto: {
+        id: 'p-mando',
+        tipo: 'puesto_mando',
+        ubicacion: enMetros(-178, 28),
+        nota: 'Plaza Los Aromos, fuera del humo',
+      },
+    });
+    emitir('PUNTO_MARCADO', 7.7, 'comandante', {
+      punto: {
+        id: 'p-concentracion',
+        tipo: 'concentracion',
+        ubicacion: enMetros(-178, 86),
+        nota: 'Camino Los Aromos, entre El Roble y Pasaje 2',
+      },
+    });
   });
+  programar(16.2, () =>
+    emitir('GRIFO_ESTADO', 16.2, 'recursos', {
+      grifoId: 'g-05',
+      estado: 'operativo',
+      nota: 'Verificado al conectar el B-6',
+    }),
+  );
   programar(7.8, () =>
     emitir('FACTOR_REGISTRADO', 7.8, 'comandante', {
       factor: {
@@ -357,6 +446,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         severidad: 'atencion',
         descripcion: 'Viento suroeste de 25 km/h empuja el humo hacia la bodega vecina',
         sectorId: 's-c',
+        viento: { desdeGrados: 225, kmh: 25 },
       },
     }),
   );
@@ -386,6 +476,17 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         sectorId: 's-d',
       },
     }),
+  );
+  programar(22.4, () =>
+    emitir('GRIFO_ESTADO', 22.4, 'recursos', {
+      grifoId: 'g-02',
+      estado: 'baja_presion',
+      nota: 'Menos de 2 bar en la línea del B-1',
+    }),
+  );
+  // El B-5 abastece al B-1 desde el G-04, y el B-1 deja el grifo con baja presión.
+  programar(25.5, () =>
+    emitir('UNIDAD_UBICADA', 25.5, 'recursos', { unidadId: 'u-b1', ubicacion: enMetros(-20, 65) }),
   );
   programar(23, () =>
     emitir('NOTA', 23, 'comandante', {
@@ -473,6 +574,14 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       texto: 'Todos los equipos fuera del interior por el colapso de la techumbre',
       clave: '7-8',
     });
+    emitir('PUNTO_MARCADO', 70.2, 'comandante', {
+      punto: {
+        id: 'p-colapso',
+        tipo: 'peligro',
+        ubicacion: enMetros(10, -16),
+        nota: 'Techumbre colapsada',
+      },
+    });
     for (const e of equipos.filter((x) => x.sectorId === 's-b' && x.salida > 70)) {
       e.salida = 70.6 + rnd.entre(0, 0.8);
     }
@@ -485,8 +594,10 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       tarea: 'Ataque defensivo desde el exterior',
     });
     sectorDeUnidad.set('u-b4', 's-a');
+    emitir('UNIDAD_UBICADA', 72.1, 'recursos', { unidadId: 'u-b4', ubicacion: enMetros(-46, 78) });
     emitir('UNIDAD_ESTADO', 72.2, 'comandante', { unidadId: 'u-r3', estado: 'en_concentracion' });
     sectorDeUnidad.set('u-r3', undefined);
+    emitir('UNIDAD_UBICADA', 72.3, 'recursos', { unidadId: 'u-r3', ubicacion: enMetros(-160, 64) });
   });
   programar(95, () => {
     emitir('FACTOR_RESUELTO', 95, 'comandante', {
@@ -554,6 +665,10 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     });
     emitir('UNIDAD_ESTADO', 151, 'comandante', { unidadId: 'u-q3', estado: 'en_concentracion' });
     sectorDeUnidad.set('u-q3', undefined);
+    emitir('UNIDAD_UBICADA', 151.1, 'recursos', {
+      unidadId: 'u-q3',
+      ubicacion: enMetros(-196, 64),
+    });
   });
   programar(175, () => {
     emitir('FACTOR_RESUELTO', 175, 'recursos', {
@@ -565,6 +680,11 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       estado: 'asignado',
       sectorId: 's-d',
       tarea: 'Abastecimiento desde grifo alternativo',
+    });
+    emitir('UNIDAD_UBICADA', 175.4, 'recursos', {
+      unidadId: 'u-b5',
+      ubicacion: enMetros(-112, -50),
+      grifoId: 'g-04',
     });
   });
   programar(178, () =>

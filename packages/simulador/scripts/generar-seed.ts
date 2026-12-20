@@ -63,6 +63,17 @@ const lineas: string[] = [
     )
     .join(',\n') + ';',
   '',
+  '-- Grifos del Cuerpo, con su último estado conocido antes del incidente',
+  'insert into grifos (id, cuerpo_id, codigo, direccion, ubicacion, estado, fuente) values',
+  catalogo.grifos
+    .map(
+      (g) =>
+        `  (${texto(g.id)}, ${texto(CUERPO_ID)}, ${texto(g.codigo)}, ${texto(g.direccion)}, ` +
+        `st_setsrid(st_makepoint(${g.ubicacion.lng}, ${g.ubicacion.lat}), 4326)::geography, ` +
+        `${texto(g.estado)}, 'demo')`,
+    )
+    .join(',\n') + ';',
+  '',
   'insert into incidentes (id, cuerpo_id, nombre, clave, direccion, ubicacion, inicio) values',
   `  (${texto(inc.id)}, ${texto(CUERPO_ID)}, ${texto(inc.nombre)}, ${texto(inc.clave)}, ${texto(inc.direccion)}, ` +
     (inc.ubicacion
