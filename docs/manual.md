@@ -81,10 +81,10 @@ La escena completa de un vistazo. Es la vista del CI.
 
 ![El tablero en el minuto 58: el equipo E-18 del interior está en emergencia](../apps/web/public/manual/tablero.png)
 
-1. **Cifras de la escena**: personas bajo ERA, personas disponibles para ingresar (en concentración
-   y sin descanso pendiente), personal en escena, carros en escena y cilindros consumidos.
+1. **Cifras de la escena**: personas bajo ERA, personas disponibles para ingresar (en espera y
+   sin descanso pendiente), personal en escena, carros en escena y cilindros consumidos.
 2. **Un sector por columna**, de la zona caliente a la fría, con los carros asignados y su tarea.
-   Al final está la reserva: los carros en concentración o fuera de servicio.
+   Al final está la reserva: los carros en espera o fuera de servicio.
 3. **Tarjeta de equipo**: el código (por ejemplo, E-20), el tiempo dentro, el estado del equipo, la
    hora de retorno y, por cada integrante, la presión estimada, una barra con el aire útil que le
    queda, su cilindro y su consumo.
@@ -105,11 +105,13 @@ recursos.
 2. **Sectores**, con el color de su zona y un borde distinto para cada una: continuo en la
    caliente, a trazos en la tibia y punteado en la fría. Cada sector dice cuántos equipos tiene
    bajo ERA; si hay una emergencia, su borde se pone rojo y parpadea.
-3. **Carros**: oscuros si están asignados a un sector, blancos si están en concentración y
-   rayados si están fuera de servicio.
+3. **Carros**: oscuros si están asignados a un sector, blancos si están en espera y rayados si
+   están fuera de servicio.
 4. **Grifos y mangueras**: la línea a trazos une cada carro con el grifo que usa. El símbolo del
    grifo cambia con su estado; bajo el mapa, _Qué significa cada símbolo_ los explica todos.
-5. **Puntos marcados**: puesto de mando (PM), área de concentración (AC), accesos y peligros.
+5. **Instalaciones y puntos**: las instalaciones del Sistema de Comando de Incidentes (SCI) con
+   los símbolos del curso de Bomberos de Chile, más los accesos y los peligros (ver la tabla de
+   abajo).
 6. **Acercar, alejar y ver toda la escena.** También se puede arrastrar el mapa o, con el
    teclado, usar las flechas y las teclas + y −.
 7. **Detalle**: sin nada elegido, muestra los carros sin ubicar y los grifos cercanos; al tocar
@@ -129,8 +131,24 @@ Cómo se hace cada cosa:
 - **Dibujar el área de un sector**: toca el sector, toca _Dibujar el área_, marca cada esquina en
   el mapa y toca _Terminar el área_.
 - **Marcar un punto**: en _Marcar un punto_ elige qué marcar, escribe una nota si quieres, toca
-  _Marcar en el mapa_ y luego el lugar. El puesto de mando y el área de concentración son únicos:
-  marcarlos de nuevo los mueve.
+  _Marcar en el mapa_ y luego el lugar. El Puesto de Comando, el Área de Espera, el ACV y la Base
+  son únicos por incidente: si ya están en el mapa, el botón dice _Mover en el mapa_ y los lleva al
+  nuevo lugar. Los helipuntos pueden ser varios y se numeran H1, H2 y así.
+
+Las instalaciones y puntos que se pueden marcar:
+
+| Símbolo                          | Instalación                             | Para qué sirve                                                         |
+| -------------------------------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| Rectángulo naranja con «PC»      | Puesto de Comando (PC)                  | Desde donde el CI conduce la emergencia, fuera del humo y del peligro  |
+| Círculo amarillo con «E»         | Área de Espera (E)                      | Donde esperan los carros y el personal disponibles hasta su asignación |
+| Círculo amarillo con «B»         | Base (B)                                | Logística: hidratación, alimentación, relevos. Una por incidente       |
+| Círculo amarillo con «H1», «H2»… | Helipunto                               | Aterrizaje y despegue temporal de helicópteros                         |
+| Óvalo amarillo con «ACV»         | Área de Concentración de Víctimas (ACV) | Clasificar, estabilizar y trasladar víctimas                           |
+| Rombo gris con «A»               | Acceso                                  | Entrada a la escena o al edificio                                      |
+| Triángulo rojo con «!»           | Peligro                                 | Un riesgo para el personal, con una nota que lo describe               |
+
+El curso SCI no define un símbolo para el ACV; SIGCI usa el estilo amarillo de las demás
+instalaciones con sus siglas.
 
 El mapa de la demo es la Ciudad Demo, ficticia. Para un Cuerpo real, el plan es ponerlo sobre las
 calles de OpenStreetMap y cargar los grifos del Cuerpo.
@@ -208,8 +226,8 @@ Carros y personal en la escena. La usa el encargado de recursos.
 ![La vista Recursos en el minuto 100](../apps/web/public/manual/recursos.png)
 
 1. **Carros en escena**: código, tipo, compañía, estado, sector y tarea, hora de llegada y tiempo en
-   escena. Cambia el estado para asignar un carro a un sector, dejarlo en reserva (en
-   concentración), marcarlo fuera de servicio o retirarlo.
+   escena. Cambia el estado para asignar un carro a un sector, dejarlo en reserva (en espera),
+   marcarlo fuera de servicio o retirarlo.
 2. **Registrar llegada**: elige el carro que llega; llega con su dotación.
 3. **Personal**: el tiempo continuo en escena, los cilindros seguidos sobre el total y el tiempo
    total bajo ERA. Un triángulo marca a quien necesita descanso (2 cilindros seguidos) o relevo (4
@@ -341,9 +359,13 @@ bomba de la Primera Compañía. La demo usa las letras del Cuerpo de Bomberos de
 - **Reserva**: la presión a la que suena la alarma de fin de servicio del equipo.
 - **Periodo operacional**: el tramo de tiempo para el que se fijan objetivos y asignaciones.
 - **Zona caliente, tibia y fría**: de mayor a menor riesgo; en la caliente se trabaja con ERA.
-- **Área de concentración**: donde esperan los carros y el personal disponibles.
+- **SCI**: Sistema de Comando de Incidentes, el modelo de gestión de emergencias que enseña
+  Bomberos de Chile. SIGCI usa sus nombres para las instalaciones del mapa.
+- **Área de Espera (E)**: donde esperan los carros y el personal disponibles hasta su asignación.
+- **Base (B)**: donde se coordina la logística del incidente. Hay una por incidente.
 - **Grifo**: toma de agua de la red pública. En el mapa se nombran G-01, G-02 y así.
-- **Puesto de mando**: desde donde el CI conduce la emergencia, fuera del humo y del peligro.
+- **Puesto de Comando (PC)**: desde donde el CI conduce la emergencia, fuera del humo y del
+  peligro. La clave 7-0 de Concepción lo llama «puesto de mando».
 - **Clave 10**: el código del tipo de emergencia, por ejemplo 10-0-4.
 - **Clave radial**: el código con que se comunica algo por radio, por ejemplo 6-3, material mayor
   en el lugar.
