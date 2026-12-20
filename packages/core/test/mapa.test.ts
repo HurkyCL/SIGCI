@@ -6,12 +6,15 @@ import {
   describirViento,
   distanciaM,
   estadoDeGrifo,
+  etiquetaConSigla,
   evento,
   generarBitacora,
   grifosCercanos,
+  nombrePunto,
   poligono,
   proyectar,
   rumbo,
+  siglaPunto,
   vertices,
   vientoActual,
 } from '../src';
@@ -167,13 +170,54 @@ describe('carros, grifos y puntos en el mapa', () => {
   it('marca puntos y los reemplaza si se vuelven a marcar', () => {
     const punto = (lat: number) =>
       evento('PUNTO_MARCADO', min(10), 'comandante', {
-        punto: { id: 'pm', tipo: 'puesto_mando' as const, ubicacion: { lat, lng: -73.05 } },
+        punto: { id: 'pc', tipo: 'puesto_comando' as const, ubicacion: { lat, lng: -73.05 } },
       });
     const estado = proyectar([...eventosBase(), punto(-36.8), punto(-36.81)], catalogo);
     expect(estado.puntos).toEqual([
-      { id: 'pm', tipo: 'puesto_mando', ubicacion: { lat: -36.81, lng: -73.05 } },
+      { id: 'pc', tipo: 'puesto_comando', ubicacion: { lat: -36.81, lng: -73.05 } },
     ]);
-    expect(generarBitacora(estado).at(-1)?.titulo).toBe('Se marca el puesto de mando en el mapa');
+    const titulos = generarBitacora(estado).map((e) => e.titulo);
+    expect(titulos.at(-2)).toBe('Se marca el Puesto de Comando (PC) en el mapa');
+    expect(titulos.at(-1)).toBe('Se mueve el Puesto de Comando (PC) en el mapa');
+  });
+
+  it('nombra las instalaciones con su sigla SCI y numera los helipuntos', () => {
+    const marcar = (id: string, tipo: 'area_espera' | 'base' | 'helipunto' | 'peligro') =>
+      evento('PUNTO_MARCADO', min(10), 'comandante', {
+        punto: { id, tipo, ubicacion: { lat: -36.8, lng: -73.05 } },
+      });
+    const estado = proyectar(
+      [
+        ...eventosBase(),
+        marcar('e', 'area_espera'),
+        marcar('h-a', 'helipunto'),
+        marcar('b', 'base'),
+        marcar('h-b', 'helipunto'),
+        marcar('x', 'peligro'),
+      ],
+      catalogo,
+    );
+    const [e, h1, b, h2, x] = estado.puntos;
+    expect([e, h1, b, h2, x].map((p) => p && siglaPunto(estado.puntos, p))).toEqual([
+      'E',
+      'H1',
+      'B',
+      'H2',
+      undefined,
+    ]);
+    expect(h2 && nombrePunto(estado.puntos, h2)).toBe('Helipunto H2');
+    expect(etiquetaConSigla('acv')).toBe('Área de Concentración de Víctimas (ACV)');
+    expect(
+      generarBitacora(estado)
+        .map((x) => x.titulo)
+        .slice(-5),
+    ).toEqual([
+      'Se marca el Área de Espera (E) en el mapa',
+      'Se marca el helipunto H1 en el mapa',
+      'Se marca la Base (B) en el mapa',
+      'Se marca el helipunto H2 en el mapa',
+      'Se marca un peligro en el mapa',
+    ]);
   });
 
   it('dibujar el área de un sector existente queda en la bitácora como tal', () => {

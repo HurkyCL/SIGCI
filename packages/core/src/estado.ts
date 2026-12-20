@@ -99,13 +99,13 @@ function llegaPersonal(
   estado.personal.push({
     voluntarioId,
     unidadId,
-    estado: 'en_concentracion',
+    estado: 'en_espera',
     llegada: en,
     cilindrosUsados: 0,
     cilindrosDesdeDescanso: 0,
     minutosBajoERA: 0,
     inicioTramoContinuo: en,
-    historial: [{ estado: 'en_concentracion', en }],
+    historial: [{ estado: 'en_espera', en }],
   });
 }
 
@@ -175,9 +175,9 @@ function aplicar(estado: EstadoIncidente, e: Evento): void {
       }
       estado.unidades.push({
         unidadId: e.datos.unidadId,
-        estado: 'en_concentracion',
+        estado: 'en_espera',
         llegada: e.en,
-        historial: [{ estado: 'en_concentracion', en: e.en }],
+        historial: [{ estado: 'en_espera', en: e.en }],
       });
       for (const v of e.datos.dotacion) llegaPersonal(estado, v, e.en, e.datos.unidadId);
       return;
@@ -288,9 +288,9 @@ function aplicar(estado: EstadoIncidente, e: Evento): void {
         p.cilindrosUsados += 1;
         p.cilindrosDesdeDescanso += 1;
         p.minutosBajoERA += minutosEntre(i.ingreso.en, e.en);
-        p.estado = 'en_concentracion';
+        p.estado = 'en_espera';
         p.sectorId = undefined;
-        registrarCambio(p.historial, 'en_concentracion', e.en);
+        registrarCambio(p.historial, 'en_espera', e.en);
       }
       return;
     }

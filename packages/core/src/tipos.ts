@@ -119,8 +119,12 @@ export interface Sector {
   geometria?: PoligonoGeoJSON;
 }
 
-/** Puntos que el CI marca en el mapa. */
-export type TipoPunto = 'puesto_mando' | 'concentracion' | 'acceso' | 'peligro';
+/**
+ * Puntos que el CI marca en el mapa: las instalaciones del Sistema de Comando de Incidentes
+ * (SCI) más los accesos y los peligros.
+ */
+export type TipoPunto =
+  'puesto_comando' | 'area_espera' | 'acv' | 'base' | 'helipunto' | 'acceso' | 'peligro';
 
 export interface PuntoMapa {
   id: Id;
@@ -132,7 +136,7 @@ export interface PuntoMapa {
 // ---------- Recursos en la escena ----------
 
 export type EstadoRecurso =
-  'en_camino' | 'en_concentracion' | 'asignado' | 'en_descanso' | 'fuera_de_servicio' | 'retirado';
+  'en_camino' | 'en_espera' | 'asignado' | 'en_descanso' | 'fuera_de_servicio' | 'retirado';
 
 export interface CambioEstado {
   estado: EstadoRecurso;

@@ -2,6 +2,7 @@ import {
   ETIQUETA_CATEGORIA_FACTOR,
   ETIQUETA_ESTADO_GRIFO,
   ETIQUETA_ESTADO_RECURSO,
+  nombrePunto,
 } from './catalogos';
 import { buscarClaveRadial, nombreClave } from './claves';
 import { buscarSector, codigoUnidad, nombreVoluntario, type EstadoIncidente } from './estado';
@@ -81,11 +82,14 @@ export function describirEvento(e: Evento, estado: EstadoIncidente): EntradaBita
   return clave ? { ...entrada, clave } : entrada;
 }
 
-const PUNTO_CON_ARTICULO: Record<TipoPunto, string> = {
-  puesto_mando: 'el puesto de mando',
-  concentracion: 'el área de concentración',
-  acceso: 'un acceso',
-  peligro: 'un peligro',
+const ARTICULO_PUNTO: Record<TipoPunto, string> = {
+  puesto_comando: 'el',
+  area_espera: 'el',
+  acv: 'el',
+  base: 'la',
+  helipunto: 'el',
+  acceso: 'un',
+  peligro: 'un',
 };
 
 function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBitacora {
@@ -273,13 +277,28 @@ function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBit
         detalle: [grifo?.direccion, e.datos.nota].filter(Boolean).join('. ') || undefined,
       };
     }
-    case 'PUNTO_MARCADO':
+    case 'PUNTO_MARCADO': {
+      const { punto } = e.datos;
+      // Un punto que ya estaba marcado se mueve; el nombre usa la numeración final (H1, H2…).
+      const posicion = estado.eventos.indexOf(e);
+      const yaMarcado = estado.eventos
+        .slice(0, Math.max(posicion, 0))
+        .some((x) => x.tipo === 'PUNTO_MARCADO' && x.datos.punto.id === punto.id);
+      const nombre = nombrePunto(estado.puntos, punto);
+      const conArticulo = `${ARTICULO_PUNTO[punto.tipo]} ${
+        punto.tipo === 'acceso' || punto.tipo === 'peligro' || punto.tipo === 'helipunto'
+          ? nombre.charAt(0).toLowerCase() + nombre.slice(1)
+          : nombre
+      }`;
       return {
         ...base,
         categoria: 'mando',
-        titulo: `Se marca ${PUNTO_CON_ARTICULO[e.datos.punto.tipo]} en el mapa`,
-        detalle: e.datos.punto.nota,
+        titulo: yaMarcado
+          ? `Se mueve ${conArticulo.replace(/^un /, 'el ')} en el mapa`
+          : `Se marca ${conArticulo} en el mapa`,
+        detalle: punto.nota,
       };
+    }
     case 'NOTA':
       return { ...base, categoria: 'nota', titulo: e.datos.texto };
     default: {

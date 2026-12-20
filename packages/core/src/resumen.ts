@@ -27,7 +27,7 @@ export interface ResumenIncidente {
 
 const conteoVacio = (): Record<EstadoRecurso, number> => ({
   en_camino: 0,
-  en_concentracion: 0,
+  en_espera: 0,
   asignado: 0,
   en_descanso: 0,
   fuera_de_servicio: 0,

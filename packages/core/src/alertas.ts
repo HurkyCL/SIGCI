@@ -296,14 +296,14 @@ export function calcularAlertas(
   if (
     inc.fase === 'activo' &&
     unidades.length >= 2 &&
-    !unidades.some((u) => u.estado === 'en_concentracion')
+    !unidades.some((u) => u.estado === 'en_espera')
   ) {
     alertas.push({
       id: 'sin_reserva:incidente',
       tipo: 'sin_reserva',
       severidad: 'atencion',
       titulo: 'Sin unidades de reserva',
-      detalle: 'No hay unidades disponibles en el área de concentración. Evalúa pedir refuerzos.',
+      detalle: 'No hay unidades disponibles en el Área de Espera. Evalúa pedir refuerzos.',
       referencia: { tipo: 'incidente', id: inc.id },
     });
   }

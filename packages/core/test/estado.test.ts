@@ -63,7 +63,7 @@ describe('proyectar', () => {
     expect(v2?.cilindrosUsados).toBe(1);
     expect(v2?.cilindrosDesdeDescanso).toBe(1);
     expect(v2?.minutosBajoERA).toBeCloseTo(20, 5);
-    expect(v2?.estado).toBe('en_concentracion');
+    expect(v2?.estado).toBe('en_espera');
     expect(resumir(estado, min(30)).cilindrosConsumidos).toBe(1);
   });
 
@@ -87,7 +87,7 @@ describe('proyectar', () => {
         }),
         evento('PERSONAL_ESTADO', min(61), 'recursos', {
           voluntarioId: 'v2',
-          estado: 'en_concentracion',
+          estado: 'en_espera',
         }),
       ],
       catalogo,

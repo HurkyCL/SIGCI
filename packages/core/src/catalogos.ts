@@ -3,6 +3,7 @@ import type {
   Cilindro,
   EstadoGrifo,
   EstadoRecurso,
+  PuntoMapa,
   TipoPunto,
   TipoUnidad,
   ZonaSector,
@@ -105,7 +106,7 @@ export const TIPOS_UNIDAD_REFERENCIA: readonly TipoUnidad[] = [
   {
     codigo: 'X',
     nombre: 'Carro de comando y comunicaciones',
-    descripcion: 'Puesto de mando móvil',
+    descripcion: 'Puesto de comando móvil',
   },
   {
     codigo: 'UT',
@@ -116,7 +117,7 @@ export const TIPOS_UNIDAD_REFERENCIA: readonly TipoUnidad[] = [
 
 export const ETIQUETA_ESTADO_RECURSO: Record<EstadoRecurso, string> = {
   en_camino: 'En camino',
-  en_concentracion: 'En concentración',
+  en_espera: 'En espera',
   asignado: 'Asignado',
   en_descanso: 'En descanso',
   fuera_de_servicio: 'Fuera de servicio',
@@ -139,16 +140,52 @@ export const ESTADOS_GRIFO: readonly EstadoGrifo[] = [
   'desconocido',
 ];
 
+/** Nombres de las instalaciones como los enseña el curso SCI de Bomberos de Chile. */
 export const ETIQUETA_TIPO_PUNTO: Record<TipoPunto, string> = {
-  puesto_mando: 'Puesto de mando',
-  concentracion: 'Área de concentración',
+  puesto_comando: 'Puesto de Comando',
+  area_espera: 'Área de Espera',
+  acv: 'Área de Concentración de Víctimas',
+  base: 'Base',
+  helipunto: 'Helipunto',
   acceso: 'Acceso',
   peligro: 'Peligro',
 };
 
+/** Sigla SCI de cada instalación. Los helipuntos se numeran: H1, H2… */
+export const SIGLA_TIPO_PUNTO: Partial<Record<TipoPunto, string>> = {
+  puesto_comando: 'PC',
+  area_espera: 'E',
+  acv: 'ACV',
+  base: 'B',
+  helipunto: 'H',
+};
+
+/** Instalaciones que hay una sola vez por incidente: marcarlas de nuevo las mueve. */
+export const PUNTOS_UNICOS: readonly TipoPunto[] = ['puesto_comando', 'area_espera', 'acv', 'base'];
+
+/** Tipo de punto con su sigla, para listas de opciones: «Área de Espera (E)». */
+export function etiquetaConSigla(tipo: TipoPunto): string {
+  const sigla = SIGLA_TIPO_PUNTO[tipo];
+  return sigla ? `${ETIQUETA_TIPO_PUNTO[tipo]} (${sigla})` : ETIQUETA_TIPO_PUNTO[tipo];
+}
+
+/** Sigla con la que se dibuja un punto en el mapa. Los helipuntos llevan su número. */
+export function siglaPunto(puntos: readonly PuntoMapa[], punto: PuntoMapa): string | undefined {
+  if (punto.tipo !== 'helipunto') return SIGLA_TIPO_PUNTO[punto.tipo];
+  const helipuntos = puntos.filter((p) => p.tipo === 'helipunto');
+  const n = helipuntos.findIndex((p) => p.id === punto.id);
+  return `H${n === -1 ? helipuntos.length + 1 : n + 1}`;
+}
+
+/** Nombre de un punto concreto: «Puesto de Comando (PC)», «Helipunto H2», «Peligro». */
+export function nombrePunto(puntos: readonly PuntoMapa[], punto: PuntoMapa): string {
+  if (punto.tipo === 'helipunto') return `Helipunto ${siglaPunto(puntos, punto)}`;
+  return etiquetaConSigla(punto.tipo);
+}
+
 export const ESTADOS_RECURSO: readonly EstadoRecurso[] = [
   'en_camino',
-  'en_concentracion',
+  'en_espera',
   'asignado',
   'en_descanso',
   'fuera_de_servicio',
