@@ -21,8 +21,8 @@ do $$
 begin
   assert (select count(*) from sectores where incidente_id = 'inc-demo' and geometria is not null) = 4,
     'las cuatro áreas de sector dibujadas';
-  assert (select count(*) from puntos_mapa where incidente_id = 'inc-demo') = 3,
-    'puesto de mando, área de concentración y peligro';
+  assert (select count(*) from puntos_mapa where incidente_id = 'inc-demo') = 4,
+    'Puesto de Comando, Área de Espera, Base y un peligro';
   assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo') = 9,
     'los nueve carros asignados quedan en el mapa';
   assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo' and grifo_id is not null) = 0,
@@ -30,6 +30,29 @@ begin
   assert (select estado from grifos where id = 'g-02') = 'baja_presion', 'el estado informado queda en el grifo';
   assert (select estado from grifos where id = 'g-05') = 'operativo', 'el grifo verificado en la escena';
   assert (select estado from grifos where id = 'g-07') = 'danado', 'el estado previo se conserva si nadie informa';
+end;
+$$;
+
+-- 1c. Terminología SCI: Puesto de Comando, Área de Espera y unidades «en espera»
+do $$
+begin
+  assert (select array_agg(tipo order by tipo) from puntos_mapa where incidente_id = 'inc-demo')
+       = array['area_espera', 'base', 'peligro', 'puesto_comando'],
+    'las instalaciones usan los nombres del curso SCI';
+  assert 'en_espera' = any (enum_range(null::estado_recurso)::text[]), 'existe el estado en espera';
+  assert not 'en_concentracion' = any (enum_range(null::estado_recurso)::text[]),
+    'el estado antiguo ya no existe';
+  assert not exists (
+    select 1 from eventos
+     where datos ->> 'estado' = 'en_concentracion'
+        or datos #>> '{punto,tipo}' in ('puesto_mando', 'concentracion')
+  ), 'la bitácora usa solo el vocabulario vigente';
+  begin
+    insert into puntos_mapa (incidente_id, id, tipo, ubicacion, actualizado)
+    values ('inc-demo', 'p-viejo', 'puesto_mando', st_setsrid(st_makepoint(-73.04, -36.82), 4326), now());
+    raise exception 'se aceptó un tipo de punto que ya no existe';
+  exception when check_violation then null;
+  end;
 end;
 $$;
 
