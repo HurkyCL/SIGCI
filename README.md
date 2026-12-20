@@ -109,7 +109,7 @@ Para regenerar `supabase/seed.sql` desde el simulador: `pnpm --filter @sigci/sim
 - [ ] App instalable que funcione sin conexión
 - [ ] SAMU y Carabineros como recursos del incidente
 
-Ver [docs/alcance.md](docs/alcance.md).
+Ver [docs/alcance.md](docs/alcance.md). Lo que trae cada versión está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Avisos
 
