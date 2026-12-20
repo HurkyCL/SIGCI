@@ -31,7 +31,7 @@ describe('cederControl', () => {
     const estado = proyectar(demo.eventos, demo.catalogo, minuto(30));
     const disponible = estado.personal.find(
       (p) =>
-        p.estado === 'en_concentracion' &&
+        p.estado === 'en_espera' &&
         estado.ingresosERA.some((i) => i.voluntarioId === p.voluntarioId),
     )!;
     const descanso = evento('PERSONAL_ESTADO', minuto(30), 'recursos', {

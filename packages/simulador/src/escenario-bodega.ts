@@ -415,16 +415,16 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     for (const sector of SECTORES_DEMO) emitir('SECTOR_DEFINIDO', 7.5, 'comandante', { sector });
     emitir('PUNTO_MARCADO', 7.6, 'comandante', {
       punto: {
-        id: 'p-mando',
-        tipo: 'puesto_mando',
+        id: 'p-comando',
+        tipo: 'puesto_comando',
         ubicacion: enMetros(-178, 28),
         nota: 'Plaza Los Aromos, fuera del humo',
       },
     });
     emitir('PUNTO_MARCADO', 7.7, 'comandante', {
       punto: {
-        id: 'p-concentracion',
-        tipo: 'concentracion',
+        id: 'p-espera',
+        tipo: 'area_espera',
         ubicacion: enMetros(-178, 86),
         nota: 'Camino Los Aromos, entre El Roble y Pasaje 2',
       },
@@ -595,7 +595,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     });
     sectorDeUnidad.set('u-b4', 's-a');
     emitir('UNIDAD_UBICADA', 72.1, 'recursos', { unidadId: 'u-b4', ubicacion: enMetros(-46, 78) });
-    emitir('UNIDAD_ESTADO', 72.2, 'comandante', { unidadId: 'u-r3', estado: 'en_concentracion' });
+    emitir('UNIDAD_ESTADO', 72.2, 'comandante', { unidadId: 'u-r3', estado: 'en_espera' });
     sectorDeUnidad.set('u-r3', undefined);
     emitir('UNIDAD_UBICADA', 72.3, 'recursos', { unidadId: 'u-r3', ubicacion: enMetros(-160, 64) });
   });
@@ -634,7 +634,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       nota: 'Trasladado a un centro asistencial, estable',
     }),
   );
-  programar(120, () =>
+  programar(120, () => {
     emitir('PERIODO_INICIADO', 120, 'comandante', {
       numero: 2,
       fin: en(240),
@@ -643,8 +643,17 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         'Enfriar y remover material en el frente norte',
         'Rotar al personal con descanso obligatorio',
       ],
-    }),
-  );
+    });
+    // Una emergencia larga necesita logística: hidratación, alimentación y relevos.
+    emitir('PUNTO_MARCADO', 120.3, 'comandante', {
+      punto: {
+        id: 'p-base',
+        tipo: 'base',
+        ubicacion: enMetros(-178, -95),
+        nota: 'Gimnasio Los Aromos: hidratación, alimentación y relevos',
+      },
+    });
+  });
   programar(140, () => {
     emitir('FACTOR_REGISTRADO', 140, 'recursos', {
       factor: {
@@ -663,7 +672,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     emitir('NOTA', 150.3, 'comandante', {
       texto: 'Incendio controlado. Se inicia enfriamiento y remoción.',
     });
-    emitir('UNIDAD_ESTADO', 151, 'comandante', { unidadId: 'u-q3', estado: 'en_concentracion' });
+    emitir('UNIDAD_ESTADO', 151, 'comandante', { unidadId: 'u-q3', estado: 'en_espera' });
     sectorDeUnidad.set('u-q3', undefined);
     emitir('UNIDAD_UBICADA', 151.1, 'recursos', {
       unidadId: 'u-q3',
@@ -885,7 +894,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       ) {
         emitir('PERSONAL_ESTADO', v.descansoHasta, 'recursos', {
           voluntarioId: v.id,
-          estado: 'en_concentracion',
+          estado: 'en_espera',
         });
         v.estado = 'disponible';
         v.cilindrosDesdeDescanso = 0;
