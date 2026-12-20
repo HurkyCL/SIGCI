@@ -16,6 +16,23 @@ begin
 end;
 $$;
 
+-- 1b. El mapa táctico se proyecta desde la bitácora
+do $$
+begin
+  assert (select count(*) from sectores where incidente_id = 'inc-demo' and geometria is not null) = 4,
+    'las cuatro áreas de sector dibujadas';
+  assert (select count(*) from puntos_mapa where incidente_id = 'inc-demo') = 3,
+    'puesto de mando, área de concentración y peligro';
+  assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo') = 9,
+    'los nueve carros asignados quedan en el mapa';
+  assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo' and grifo_id is not null) = 0,
+    'al retirarse, los carros dejan sus grifos';
+  assert (select estado from grifos where id = 'g-02') = 'baja_presion', 'el estado informado queda en el grifo';
+  assert (select estado from grifos where id = 'g-05') = 'operativo', 'el grifo verificado en la escena';
+  assert (select estado from grifos where id = 'g-07') = 'danado', 'el estado previo se conserva si nadie informa';
+end;
+$$;
+
 -- 2. La bitácora es de solo inserción
 do $$
 begin
@@ -43,17 +60,15 @@ begin
 end;
 $$;
 
--- 4. Grifos cercanos con PostGIS (≈ 1 m por cada 0,000009° de latitud)
-insert into grifos (id, cuerpo_id, ubicacion, estado, fuente) values
-  ('g-cerca', 'cuerpo-demo', st_setsrid(st_makepoint(-70.7461, -33.4372 + 0.00045), 4326)::geography, 'operativo', 'prueba'),
-  ('g-medio', 'cuerpo-demo', st_setsrid(st_makepoint(-70.7461, -33.4372 + 0.0018), 4326)::geography, 'baja_presion', 'prueba'),
-  ('g-lejos', 'cuerpo-demo', st_setsrid(st_makepoint(-70.7461, -33.4372 + 0.0072), 4326)::geography, 'operativo', 'prueba');
+-- 4. Grifos cercanos con PostGIS: los ocho de la Ciudad Demo están a menos de 300 m
 do $$
 declare
-  ids text[];
+  codigos text[];
 begin
-  select array_agg(grifo_id order by distancia_m) into ids from grifos_cercanos('inc-demo', 300);
-  assert ids = array['g-cerca', 'g-medio'], format('grifos cercanos: %s', ids);
+  select array_agg(codigo order by distancia_m) into codigos from grifos_cercanos('inc-demo', 300);
+  assert array_length(codigos, 1) = 8, format('grifos a 300 m: %s', codigos);
+  assert codigos[1:3] = array['G-02', 'G-04', 'G-01'], format('del más cercano al más lejano: %s', codigos);
+  assert (select count(*) from grifos_cercanos('inc-demo', 100)) = 1, 'solo el G-02 a menos de 100 m';
 end;
 $$;
 
@@ -73,6 +88,7 @@ insert into cuerpos (id, nombre) values ('cuerpo-otro', 'Otro Cuerpo');
 insert into perfiles (usuario_id, cuerpo_id, rol) values
   ('00000000-0000-0000-0000-00000000000a', 'cuerpo-demo', 'comandante'),
   ('00000000-0000-0000-0000-00000000000b', 'cuerpo-demo', 'control_era'),
+  ('00000000-0000-0000-0000-00000000000d', 'cuerpo-demo', 'recursos'),
   ('00000000-0000-0000-0000-00000000000c', 'cuerpo-otro', 'comandante');
 
 -- Para probar inserciones se abre un incidente activo
@@ -115,6 +131,33 @@ begin
   end;
 end;
 $$;
+
+-- 6b2. Control de ERA no informa grifos; recursos ubica un carro en el mapa
+do $$
+begin
+  begin
+    insert into eventos (id, incidente_id, tipo, en, autor, datos, registrado_por) values (
+      'ev-rls-grifo', 'inc-activo', 'GRIFO_ESTADO', now(), 'control_era',
+      '{"grifoId":"g-01","estado":"sin_agua"}', '00000000-0000-0000-0000-00000000000b'
+    );
+    assert false, 'control_era no debe informar grifos';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+insert into eventos (id, incidente_id, tipo, en, autor, datos, registrado_por) values (
+  'ev-rls-ubicar', 'inc-activo', 'UNIDAD_UBICADA', now(), 'recursos',
+  '{"unidadId":"u-b1","ubicacion":{"lat":-36.82,"lng":-73.044},"grifoId":"g-01"}',
+  '00000000-0000-0000-0000-00000000000d'
+);
+do $$
+begin
+  assert (select grifo_id from unidades_en_mapa where incidente_id = 'inc-activo' and unidad_id = 'u-b1') = 'g-01',
+    'recursos ubica el carro y lo conecta a un grifo';
+end;
+$$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 
 -- 6c. Nadie registra eventos a nombre de otro usuario
 do $$
