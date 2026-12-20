@@ -128,6 +128,17 @@ const PLAN_UNIDADES: PlanUnidad[] = [
     llegada: 185,
     asignacion: { min: 188, sectorId: 's-a', tarea: 'Relevo en el frente norte' },
   },
+  // Va al final para no cambiar la dotación de los demás carros de la 1ª ni los sorteos.
+  {
+    unidadId: 'u-h1',
+    llegada: 12,
+    asignacion: {
+      min: 15,
+      sectorId: 's-c',
+      tarea: 'Monitoreo de gases y control de escurrimiento',
+    },
+    retiro: 335,
+  },
 ];
 
 /** La Comandancia llega en su vehículo, sin dotación de carro. */
@@ -227,7 +238,13 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       voluntarios.set(v.id, {
         id: v.id,
         unidadId: plan.unidadId,
-        puedeERA: v.certificaciones.includes('ERA') && !esOficialACargo && unidad.tipo !== 'Z',
+        // La dotación del cisterna abastece y la del H-1 monitorea gases desde la zona tibia:
+        // ninguna entra en la rotación de ataque.
+        puedeERA:
+          v.certificaciones.includes('ERA') &&
+          !esOficialACargo &&
+          unidad.tipo !== 'Z' &&
+          unidad.tipo !== 'H',
         cilindro: cilindroDeCompania(unidad.companiaId),
         estado: 'ausente',
         cilindrosDesdeDescanso: 0,
@@ -374,6 +391,12 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     emitir('NOTA', 23, 'comandante', {
       texto: 'Se solicita a la Central un carro cisterna y el apoyo de la 5ª Compañía',
       clave: '2-4',
+    }),
+  );
+  programar(25, () =>
+    emitir('NOTA', 25, 'comandante', {
+      texto:
+        'El H-1 mide monóxido de carbono sobre el límite en la bodega vecina: se ordena evacuarla',
     }),
   );
   programar(26, () =>
@@ -575,6 +598,11 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     emitir('PERSONAL_ESTADO', 250, 'recursos', { voluntarioId: comandante, estado: 'retirado' });
     voluntarios.get(comandante)!.estado = 'retirado';
   });
+  programar(318, () =>
+    emitir('NOTA', 318, 'comandante', {
+      texto: 'El H-1 informa lecturas normales en el perímetro y el agua de extinción contenida',
+    }),
+  );
   programar(321, () => emitir('FASE_CAMBIADA', 321, 'comandante', { fase: 'extinguido' }));
   programar(325, () =>
     emitir('NOTA', 325, 'comandante', {

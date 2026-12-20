@@ -42,6 +42,16 @@ describe('escenario de demostración', () => {
     expect(estado.personal.some((p) => p.cilindrosUsados >= 3)).toBe(true);
   });
 
+  it('despacha el H-1 por ser un 10-0-4 y su dotación no entra en la rotación de ERA', () => {
+    const llegada = demo.eventos.find(
+      (e) => e.tipo === 'UNIDAD_LLEGO' && e.datos.unidadId === 'u-h1',
+    );
+    expect(llegada?.tipo === 'UNIDAD_LLEGO' && llegada.datos.dotacion.length).toBeGreaterThan(0);
+    const dotacion = new Set(llegada?.tipo === 'UNIDAD_LLEGO' ? llegada.datos.dotacion : []);
+    const estado = proyectar(demo.eventos, demo.catalogo);
+    expect(estado.ingresosERA.some((i) => dotacion.has(i.voluntarioId))).toBe(false);
+  });
+
   it('usa cilindros de 45 y de 60 minutos según la compañía', () => {
     const estado = proyectar(demo.eventos, demo.catalogo);
     const nombres = new Set(estado.ingresosERA.map((i) => i.cilindro.nombre));

@@ -33,7 +33,7 @@ La regla de diseño es simple: el CI no tiene tiempo para escribir. Otros roles 
 | **Mando**          | El CI asume o traspasa el mando, inicia periodos operacionales con objetivos, define sectores y cambia la fase del incidente.                                                                 |
 | **Bitácora**       | Todo queda registrado con hora, autor y clave radial, sin posibilidad de editar ni borrar. Informe imprimible.                                                                                |
 
-La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (582 eventos, 130
+La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (593 eventos, 130
 ingresos con ERA con cilindros de 45 y 60 minutos, una emergencia en el interior, un colapso de techumbre y un relevo de mando). Se
 puede pausar, adelantar, saltar a momentos clave y registrar acciones propias. Si intervienes (por
 ejemplo, sacas antes a un equipo), el simulador deja de manejar a esa persona o unidad.
