@@ -27,6 +27,22 @@ export const catalogo: Catalogo = {
     { id: 'u-b1', codigo: 'B-1', tipo: 'B', companiaId: 'c1', dotacionMaxima: 6 },
     { id: 'u-b3', codigo: 'B-3', tipo: 'B', companiaId: 'c3', dotacionMaxima: 6 },
   ],
+  grifos: [
+    {
+      id: 'g-1',
+      codigo: 'G-01',
+      ubicacion: { lat: -36.8, lng: -73.05 },
+      direccion: 'Calle Uno con Calle Dos',
+      estado: 'operativo',
+    },
+    {
+      id: 'g-2',
+      codigo: 'G-02',
+      ubicacion: { lat: -36.803, lng: -73.05 },
+      direccion: 'Calle Uno 600',
+      estado: 'desconocido',
+    },
+  ],
   voluntarios: [
     {
       id: 'v1',

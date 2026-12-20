@@ -12,6 +12,8 @@ import type {
   Mando,
   PeriodoOperacional,
   PersonalEnIncidente,
+  PuntoMapa,
+  ReporteGrifo,
   Sector,
   Unidad,
   UnidadEnIncidente,
@@ -29,6 +31,9 @@ export interface EstadoIncidente {
   personal: PersonalEnIncidente[];
   ingresosERA: IngresoERA[];
   factores: Factor[];
+  /** Último estado informado de cada grifo durante el incidente. */
+  grifos: ReporteGrifo[];
+  puntos: PuntoMapa[];
   /** Eventos aplicados, en orden cronológico. */
   eventos: Evento[];
   /** Eventos que no se pudieron aplicar del todo (datos faltantes o duplicados). */
@@ -45,6 +50,8 @@ export function estadoInicial(catalogo: Catalogo): EstadoIncidente {
     personal: [],
     ingresosERA: [],
     factores: [],
+    grifos: [],
+    puntos: [],
     eventos: [],
     inconsistencias: [],
   };
@@ -183,7 +190,39 @@ function aplicar(estado: EstadoIncidente, e: Evento): void {
       u.estado = e.datos.estado;
       u.sectorId = e.datos.estado === 'asignado' ? (e.datos.sectorId ?? u.sectorId) : undefined;
       u.tarea = e.datos.estado === 'asignado' ? (e.datos.tarea ?? u.tarea) : undefined;
+      // Una unidad que se retira o queda fuera de servicio deja de usar su grifo.
+      if (e.datos.estado === 'retirado' || e.datos.estado === 'fuera_de_servicio') {
+        u.grifoId = undefined;
+      }
       registrarCambio(u.historial, e.datos.estado, e.en);
+      return;
+    }
+    case 'UNIDAD_UBICADA': {
+      const u = estado.unidades.find(
+        (x) => x.unidadId === e.datos.unidadId && x.estado !== 'retirado',
+      );
+      if (!u) return avisar(`La unidad ${e.datos.unidadId} no está en la escena.`);
+      if (e.datos.grifoId && !estado.catalogo.grifos.some((g) => g.id === e.datos.grifoId)) {
+        return avisar(`El grifo ${e.datos.grifoId} no está en el catálogo.`);
+      }
+      u.ubicacion = { ...e.datos.ubicacion };
+      u.grifoId = e.datos.grifoId;
+      return;
+    }
+    case 'GRIFO_ESTADO': {
+      if (!estado.catalogo.grifos.some((g) => g.id === e.datos.grifoId)) {
+        return avisar(`El grifo ${e.datos.grifoId} no está en el catálogo.`);
+      }
+      const reporte = { ...e.datos, en: e.en };
+      const i = estado.grifos.findIndex((g) => g.grifoId === e.datos.grifoId);
+      if (i >= 0) estado.grifos[i] = reporte;
+      else estado.grifos.push(reporte);
+      return;
+    }
+    case 'PUNTO_MARCADO': {
+      const i = estado.puntos.findIndex((p) => p.id === e.datos.punto.id);
+      if (i >= 0) estado.puntos[i] = { ...e.datos.punto };
+      else estado.puntos.push({ ...e.datos.punto });
       return;
     }
     case 'PERSONAL_LLEGO': {

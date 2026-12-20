@@ -1,11 +1,14 @@
 import type {
   Cilindro,
+  Coordenadas,
+  EstadoGrifo,
   EstadoRecurso,
   FaseIncidente,
   Factor,
   Id,
   Incidente,
   Instante,
+  PuntoMapa,
   RolUsuario,
   Sector,
 } from './tipos';
@@ -68,6 +71,16 @@ export type EventoFactorRegistrado = EventoBase<
 >;
 export type EventoFactorResuelto = EventoBase<'FACTOR_RESUELTO', { factorId: Id; nota?: string }>;
 /** `clave`: clave radial opcional de la comunicación, por ejemplo "2-4". */
+export type EventoUnidadUbicada = EventoBase<
+  'UNIDAD_UBICADA',
+  /** `grifoId` ausente: la unidad no está conectada a ningún grifo. */
+  { unidadId: Id; ubicacion: Coordenadas; grifoId?: Id }
+>;
+export type EventoGrifoEstado = EventoBase<
+  'GRIFO_ESTADO',
+  { grifoId: Id; estado: EstadoGrifo; nota?: string }
+>;
+export type EventoPuntoMarcado = EventoBase<'PUNTO_MARCADO', { punto: PuntoMapa }>;
 export type EventoNota = EventoBase<'NOTA', { texto: string; clave?: string }>;
 
 export type Evento =
@@ -87,6 +100,9 @@ export type Evento =
   | EventoERAEmergenciaResuelta
   | EventoFactorRegistrado
   | EventoFactorResuelto
+  | EventoUnidadUbicada
+  | EventoGrifoEstado
+  | EventoPuntoMarcado
   | EventoNota;
 
 export type TipoEvento = Evento['tipo'];

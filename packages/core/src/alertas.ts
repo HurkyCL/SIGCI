@@ -1,10 +1,12 @@
 import { ETIQUETA_CATEGORIA_FACTOR } from './catalogos';
 import { CONFIG_POR_DEFECTO, type ConfigOperativa } from './config';
 import { evaluarIngreso } from './era';
+import { estadoDeGrifo, grifoConProblemas } from './geo';
 import {
   buscarSector,
   buscarVoluntario,
   buscarCompania,
+  codigoUnidad,
   etiquetaCompania,
   factoresActivos,
   ingresosAbiertos,
@@ -29,6 +31,7 @@ export type TipoAlerta =
   | 'descanso'
   | 'relevo'
   | 'sin_reserva'
+  | 'grifo'
   | 'fin_periodo';
 
 export interface Alerta {
@@ -39,7 +42,10 @@ export interface Alerta {
   titulo: string;
   detalle: string;
   desde?: Instante;
-  referencia?: { tipo: 'ingreso_era' | 'factor' | 'personal' | 'incidente' | 'periodo'; id: Id };
+  referencia?: {
+    tipo: 'ingreso_era' | 'factor' | 'personal' | 'incidente' | 'periodo' | 'grifo';
+    id: Id;
+  };
 }
 
 const PESO_SEVERIDAD: Record<Severidad, number> = { critica: 0, atencion: 1, info: 2 };
@@ -53,11 +59,12 @@ const PESO_TIPO: Record<TipoAlerta, number> = {
   era_sin_reporte: 4,
   era_retorno: 5,
   factor: 6,
-  era_proximo_retorno: 7,
-  descanso: 8,
-  relevo: 9,
-  sin_reserva: 10,
-  fin_periodo: 11,
+  grifo: 7,
+  era_proximo_retorno: 8,
+  descanso: 9,
+  relevo: 10,
+  sin_reserva: 11,
+  fin_periodo: 12,
 };
 
 export function compararAlertas(a: Alerta, b: Alerta): number {
@@ -298,6 +305,29 @@ export function calcularAlertas(
       titulo: 'Sin unidades de reserva',
       detalle: 'No hay unidades disponibles en el área de concentración. Evalúa pedir refuerzos.',
       referencia: { tipo: 'incidente', id: inc.id },
+    });
+  }
+
+  // ---- Agua: carros conectados a un grifo con problemas ----
+  const PROBLEMA: Record<string, string> = {
+    baja_presion: 'con baja presión',
+    sin_agua: 'sin agua',
+    danado: 'dañado',
+  };
+  for (const grifo of estado.catalogo.grifos) {
+    const conectadas = unidades.filter((u) => u.grifoId === grifo.id);
+    const estadoGrifo = estadoDeGrifo(estado, grifo.id);
+    if (conectadas.length === 0 || !grifoConProblemas(estadoGrifo)) continue;
+    const codigos = conectadas.map((u) => codigoUnidad(estado.catalogo, u.unidadId)).join(' y ');
+    const reporte = estado.grifos.find((g) => g.grifoId === grifo.id);
+    alertas.push({
+      id: `grifo:${grifo.id}`,
+      tipo: 'grifo',
+      severidad: estadoGrifo === 'sin_agua' ? 'critica' : 'atencion',
+      titulo: `${codigos} ${conectadas.length > 1 ? 'usan' : 'usa'} un grifo ${PROBLEMA[estadoGrifo]}`,
+      detalle: `Grifo ${grifo.codigo}, ${grifo.direccion}. Busca un grifo operativo cercano en el mapa.`,
+      desde: reporte?.en,
+      referencia: { tipo: 'grifo', id: grifo.id },
     });
   }
 

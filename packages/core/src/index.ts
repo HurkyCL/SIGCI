@@ -9,3 +9,4 @@ export * from './estado';
 export * from './alertas';
 export * from './resumen';
 export * from './bitacora';
+export * from './geo';

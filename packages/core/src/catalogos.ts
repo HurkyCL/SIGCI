@@ -1,4 +1,12 @@
-import type { CategoriaFactor, Cilindro, EstadoRecurso, TipoUnidad, ZonaSector } from './tipos';
+import type {
+  CategoriaFactor,
+  Cilindro,
+  EstadoGrifo,
+  EstadoRecurso,
+  TipoPunto,
+  TipoUnidad,
+  ZonaSector,
+} from './tipos';
 
 export const PSI_POR_BAR = 14.5038;
 export const LITROS_POR_PIE3 = 28.3168;
@@ -113,6 +121,29 @@ export const ETIQUETA_ESTADO_RECURSO: Record<EstadoRecurso, string> = {
   en_descanso: 'En descanso',
   fuera_de_servicio: 'Fuera de servicio',
   retirado: 'Retirado',
+};
+
+export const ETIQUETA_ESTADO_GRIFO: Record<EstadoGrifo, string> = {
+  operativo: 'Operativo',
+  baja_presion: 'Baja presión',
+  sin_agua: 'Sin agua',
+  danado: 'Dañado',
+  desconocido: 'Sin verificar',
+};
+
+export const ESTADOS_GRIFO: readonly EstadoGrifo[] = [
+  'operativo',
+  'baja_presion',
+  'sin_agua',
+  'danado',
+  'desconocido',
+];
+
+export const ETIQUETA_TIPO_PUNTO: Record<TipoPunto, string> = {
+  puesto_mando: 'Puesto de mando',
+  concentracion: 'Área de concentración',
+  acceso: 'Acceso',
+  peligro: 'Peligro',
 };
 
 export const ESTADOS_RECURSO: readonly EstadoRecurso[] = [

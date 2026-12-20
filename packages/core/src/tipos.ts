@@ -46,12 +46,26 @@ export interface Voluntario {
   certificaciones: string[];
 }
 
+/** Estados de un grifo: los mismos que guarda la base de datos. */
+export type EstadoGrifo = 'operativo' | 'baja_presion' | 'sin_agua' | 'danado' | 'desconocido';
+
+export interface Grifo {
+  id: Id;
+  /** Código visible en el mapa, por ejemplo "G-04". */
+  codigo: string;
+  ubicacion: Coordenadas;
+  direccion: string;
+  /** Último estado conocido antes del incidente. */
+  estado: EstadoGrifo;
+}
+
 export interface Catalogo {
   cuerpo: string;
   companias: Compania[];
   tiposUnidad: TipoUnidad[];
   unidades: Unidad[];
   voluntarios: Voluntario[];
+  grifos: Grifo[];
 }
 
 // ---------- Incidente ----------
@@ -90,11 +104,29 @@ export interface PeriodoOperacional {
 
 export type ZonaSector = 'caliente' | 'tibia' | 'fria';
 
+/** Polígono GeoJSON (longitud, latitud), el mismo formato que guarda PostGIS. */
+export interface PoligonoGeoJSON {
+  type: 'Polygon';
+  coordinates: [number, number][][];
+}
+
 export interface Sector {
   id: Id;
   nombre: string;
   zona: ZonaSector;
   descripcion?: string;
+  /** Área dibujada en el mapa táctico. */
+  geometria?: PoligonoGeoJSON;
+}
+
+/** Puntos que el CI marca en el mapa. */
+export type TipoPunto = 'puesto_mando' | 'concentracion' | 'acceso' | 'peligro';
+
+export interface PuntoMapa {
+  id: Id;
+  tipo: TipoPunto;
+  ubicacion: Coordenadas;
+  nota?: string;
 }
 
 // ---------- Recursos en la escena ----------
@@ -113,7 +145,19 @@ export interface UnidadEnIncidente {
   llegada: Instante;
   sectorId?: Id;
   tarea?: string;
+  /** Posición en el mapa táctico. */
+  ubicacion?: Coordenadas;
+  /** Grifo al que está conectada para abastecerse. */
+  grifoId?: Id;
   historial: CambioEstado[];
+}
+
+/** Estado de un grifo informado durante el incidente. */
+export interface ReporteGrifo {
+  grifoId: Id;
+  estado: EstadoGrifo;
+  nota?: string;
+  en: Instante;
 }
 
 export interface PersonalEnIncidente {
@@ -189,6 +233,14 @@ export interface Factor {
   severidad: Severidad;
   descripcion: string;
   sectorId?: Id;
+  /** Solo para factores de clima: de dónde viene el viento y su velocidad. */
+  viento?: Viento;
   registrado: Instante;
   resuelto?: { en: Instante; nota?: string };
+}
+
+export interface Viento {
+  /** Dirección desde la que sopla, en grados (0 = norte, 90 = este). */
+  desdeGrados: number;
+  kmh: number;
 }

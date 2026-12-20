@@ -1,8 +1,13 @@
-import { ETIQUETA_CATEGORIA_FACTOR, ETIQUETA_ESTADO_RECURSO } from './catalogos';
+import {
+  ETIQUETA_CATEGORIA_FACTOR,
+  ETIQUETA_ESTADO_GRIFO,
+  ETIQUETA_ESTADO_RECURSO,
+} from './catalogos';
 import { buscarClaveRadial, nombreClave } from './claves';
 import { buscarSector, codigoUnidad, nombreVoluntario, type EstadoIncidente } from './estado';
 import type { Evento } from './eventos';
 import { formatearHora } from './tiempo';
+import type { TipoPunto } from './tipos';
 
 export type CategoriaBitacora = 'incidente' | 'mando' | 'recursos' | 'era' | 'factor' | 'nota';
 
@@ -76,6 +81,13 @@ export function describirEvento(e: Evento, estado: EstadoIncidente): EntradaBita
   return clave ? { ...entrada, clave } : entrada;
 }
 
+const PUNTO_CON_ARTICULO: Record<TipoPunto, string> = {
+  puesto_mando: 'el puesto de mando',
+  concentracion: 'el área de concentración',
+  acceso: 'un acceso',
+  peligro: 'un peligro',
+};
+
 function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBitacora {
   const cat = estado.catalogo;
   const base = { id: e.id, en: e.en, autor: e.autor };
@@ -112,13 +124,24 @@ function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBit
         titulo: `Inicia el periodo operacional ${e.datos.numero} (hasta las ${formatearHora(e.datos.fin)})`,
         detalle: e.datos.objetivos.map((o, i) => `${i + 1}. ${o}`).join(' '),
       };
-    case 'SECTOR_DEFINIDO':
+    case 'SECTOR_DEFINIDO': {
+      // Los eventos del estado están en orden cronológico: basta mirar los anteriores.
+      const posicion = estado.eventos.indexOf(e);
+      const anteriores = posicion >= 0 ? estado.eventos.slice(0, posicion) : [];
+      const yaExistia = anteriores.some(
+        (x) => x.tipo === 'SECTOR_DEFINIDO' && x.datos.sector.id === e.datos.sector.id,
+      );
       return {
         ...base,
         categoria: 'mando',
-        titulo: `Sector definido: ${e.datos.sector.nombre}`,
-        detalle: e.datos.sector.descripcion,
+        titulo: !yaExistia
+          ? `Sector definido: ${e.datos.sector.nombre}`
+          : e.datos.sector.geometria
+            ? `Se dibuja el área del sector ${e.datos.sector.nombre}`
+            : `Sector actualizado: ${e.datos.sector.nombre}`,
+        detalle: yaExistia ? undefined : e.datos.sector.descripcion,
       };
+    }
     case 'UNIDAD_LLEGO':
       return {
         ...base,
@@ -200,6 +223,63 @@ function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBit
         detalle: e.datos.nota,
       };
     }
+    case 'UNIDAD_UBICADA': {
+      const codigo = codigoUnidad(cat, e.datos.unidadId);
+      const grifo = cat.grifos.find((g) => g.id === e.datos.grifoId);
+      // Qué tenía la unidad antes: si ya estaba en el mapa y a qué grifo estaba conectada.
+      // Quedar fuera de servicio o retirarse la desconecta del grifo.
+      const posicion = estado.eventos.indexOf(e);
+      let yaUbicada = false;
+      let desconectada = false;
+      let grifoAnteriorId: string | undefined;
+      for (const x of (posicion >= 0 ? estado.eventos.slice(0, posicion) : []).reverse()) {
+        if (x.tipo === 'UNIDAD_UBICADA' && x.datos.unidadId === e.datos.unidadId) {
+          yaUbicada = true;
+          if (!desconectada) grifoAnteriorId = x.datos.grifoId;
+          break;
+        }
+        if (
+          x.tipo === 'UNIDAD_ESTADO' &&
+          x.datos.unidadId === e.datos.unidadId &&
+          (x.datos.estado === 'fuera_de_servicio' || x.datos.estado === 'retirado')
+        ) {
+          desconectada = true;
+        }
+      }
+      const grifoAnterior = cat.grifos.find((g) => g.id === grifoAnteriorId);
+      let titulo = `${codigo} se ubica en el mapa`;
+      if (grifo && grifo.id !== grifoAnterior?.id) {
+        titulo = `${codigo} se conecta al grifo ${grifo.codigo}`;
+      } else if (!grifo && grifoAnterior) {
+        titulo = `${codigo} se desconecta del grifo ${grifoAnterior.codigo}`;
+      } else if (yaUbicada) {
+        titulo = `${codigo} cambia de posición`;
+      }
+      return {
+        ...base,
+        categoria: 'recursos',
+        titulo,
+        detalle: (grifo ?? grifoAnterior)?.direccion,
+      };
+    }
+    case 'GRIFO_ESTADO': {
+      const grifo = cat.grifos.find((g) => g.id === e.datos.grifoId);
+      return {
+        ...base,
+        categoria: 'recursos',
+        titulo: `Grifo ${grifo?.codigo ?? e.datos.grifoId}: ${ETIQUETA_ESTADO_GRIFO[
+          e.datos.estado
+        ].toLowerCase()}`,
+        detalle: [grifo?.direccion, e.datos.nota].filter(Boolean).join('. ') || undefined,
+      };
+    }
+    case 'PUNTO_MARCADO':
+      return {
+        ...base,
+        categoria: 'mando',
+        titulo: `Se marca ${PUNTO_CON_ARTICULO[e.datos.punto.tipo]} en el mapa`,
+        detalle: e.datos.punto.nota,
+      };
     case 'NOTA':
       return { ...base, categoria: 'nota', titulo: e.datos.texto };
     default: {
