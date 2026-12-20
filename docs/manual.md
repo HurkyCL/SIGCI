@@ -31,8 +31,9 @@ Momentos para recorrer, cada uno abre la demo en ese minuto:
 | Minuto | Hora  | Qué pasa                                                                                                                           |
 | ------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | 3      | 14:43 | [Nadie ha asumido el mando todavía](https://sigci-iota.vercel.app/demo?minuto=3&vista=mando): SIGCI lo pide como alerta crítica    |
+| 23     | 15:03 | [Grifo con baja presión](https://sigci-iota.vercel.app/demo?minuto=23&vista=mapa): el B-1 usa el G-02 y aparece una alerta         |
 | 58     | 15:38 | [Emergencia en el interior](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero): un bombero desorientado                 |
-| 70     | 15:50 | [Colapso de techumbre](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=factores): todos fuera del interior (7-8)              |
+| 70     | 15:50 | [Colapso de techumbre](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=mapa): todos fuera del interior (7-8)                  |
 | 132    | 16:52 | [Equipo sin reporte](https://sigci-iota.vercel.app/demo?minuto=132&vista=era): diez minutos sin informar su presión                |
 | 150    | 17:10 | [Incendio controlado](https://sigci-iota.vercel.app/demo?minuto=150.5&vista=bitacora) (6-7): empieza el enfriamiento y la remoción |
 | 240    | 18:40 | [Relevo de mando](https://sigci-iota.vercel.app/demo?minuto=240.5&vista=mando) al empezar el tercer periodo                        |
@@ -68,11 +69,11 @@ Los colores siempre van acompañados de un ícono y un texto:
 SIGCI está pensado para que el CI no tenga que escribir: otros roles alimentan el sistema y el CI
 mira y decide.
 
-| Rol                      | Qué registra                                                 | Vistas que usa                     |
-| ------------------------ | ------------------------------------------------------------ | ---------------------------------- |
-| Comandante del Incidente | Mando, periodos, objetivos, sectores, fase, factores y notas | Tablero, Mando, Factores, Bitácora |
-| Control de ERA           | Ingresos, reportes de presión, salidas y emergencias         | Control de ERA                     |
-| Recursos                 | Llegadas, estados de carros y personal, descansos y relevos  | Recursos, Factores                 |
+| Rol                      | Qué registra                                                                  | Vistas que usa                           |
+| ------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| Comandante del Incidente | Mando, periodos, objetivos, sectores, fase, factores y notas                  | Tablero, Mapa, Mando, Factores, Bitácora |
+| Control de ERA           | Ingresos, reportes de presión, salidas y emergencias                          | Control de ERA                           |
+| Recursos                 | Llegadas, estados y posición de carros, grifos, personal, descansos y relevos | Mapa, Recursos, Factores                 |
 
 ## Tablero
 
@@ -91,6 +92,49 @@ La escena completa de un vistazo. Es la vista del CI.
 El borde izquierdo de la tarjeta toma el color del integrante en peor situación, y una emergencia
 activa hace pulsar la tarjeta, como la del E-18 en la imagen.
 [Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero).
+
+## Mapa
+
+La escena en planta: sectores, carros, grifos y puntos clave. La usan el CI y el encargado de
+recursos.
+
+![El mapa en el minuto 72, recién colapsada la techumbre](../apps/web/public/manual/mapa.png)
+
+1. **Viento**: de dónde viene y a qué velocidad, según el último factor de clima. La flecha
+   apunta hacia donde va el humo.
+2. **Sectores**, con el color de su zona y un borde distinto para cada una: continuo en la
+   caliente, a trazos en la tibia y punteado en la fría. Cada sector dice cuántos equipos tiene
+   bajo ERA; si hay una emergencia, su borde se pone rojo y parpadea.
+3. **Carros**: oscuros si están asignados a un sector, blancos si están en concentración y
+   rayados si están fuera de servicio.
+4. **Grifos y mangueras**: la línea a trazos une cada carro con el grifo que usa. El símbolo del
+   grifo cambia con su estado; bajo el mapa, _Qué significa cada símbolo_ los explica todos.
+5. **Puntos marcados**: puesto de mando (PM), área de concentración (AC), accesos y peligros.
+6. **Acercar, alejar y ver toda la escena.** También se puede arrastrar el mapa o, con el
+   teclado, usar las flechas y las teclas + y −.
+7. **Detalle**: sin nada elegido, muestra los carros sin ubicar y los grifos cercanos; al tocar
+   algo en el mapa, sus datos y lo que se puede hacer.
+
+Cómo se hace cada cosa:
+
+- **Ubicar o mover un carro**: tócalo (o toca _Ubicar_ en la lista de carros sin ubicar), toca
+  _Mover en el mapa_ y luego el lugar donde queda.
+- **Conectar un carro a un grifo**: con el carro elegido, elige un grifo en _Conectar a un
+  grifo_ y toca _Conectar_. La lista muestra los grifos a menos de 250 m, del más cercano al más
+  lejano, con su estado.
+- **Informar el estado de un grifo**: toca el grifo, elige su estado (operativo, baja presión,
+  sin agua, dañado o sin verificar), agrega una nota si quieres y toca _Registrar estado_. Si un
+  carro usa un grifo con problemas aparece una alerta, crítica si el grifo está sin agua. Con la
+  base de datos conectada, el estado queda guardado para los próximos incidentes.
+- **Dibujar el área de un sector**: toca el sector, toca _Dibujar el área_, marca cada esquina en
+  el mapa y toca _Terminar el área_.
+- **Marcar un punto**: en _Marcar un punto_ elige qué marcar, escribe una nota si quieres, toca
+  _Marcar en el mapa_ y luego el lugar. El puesto de mando y el área de concentración son únicos:
+  marcarlos de nuevo los mueve.
+
+El mapa de la demo es la Ciudad Demo, ficticia. Para un Cuerpo real, el plan es ponerlo sobre las
+calles de OpenStreetMap y cargar los grifos del Cuerpo.
+[Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=72.5&vista=mapa).
 
 ## Mando
 
@@ -186,7 +230,7 @@ Lo que cambia la emergencia. Cualquier rol puede registrarlos.
 Los factores pueden ser **externos** (clima, agua, estructura, materiales peligrosos, tránsito,
 evacuación) o **internos** (dotación, fallas de material mayor, lesionados, comunicaciones). Los
 activos también aparecen en el panel de alertas con su severidad.
-[Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=factores).
+[Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=mapa).
 
 ## Bitácora
 
@@ -199,8 +243,8 @@ nuevo.
 2. **Filtrar** por mando, recursos, ERA, factores o notas.
 3. **Clave radial** del registro, cuando tiene una: por ejemplo, 6-3 cuando llega un carro. Al pasar
    el puntero aparece su significado. Están todas en [Claves](#claves).
-4. **Imprimir informe**: el mando, los periodos y sus objetivos, los recursos, los factores y la
-   bitácora completa con sus claves. Desde el diálogo de impresión se puede guardar como PDF.
+4. **Imprimir informe**: el mando, los periodos y sus objetivos, los recursos, un croquis de la
+   escena, los factores y la bitácora completa con sus claves. Desde el diálogo de impresión se puede guardar como PDF.
 
 Los ingresos, reportes y salidas de un mismo equipo registrados juntos aparecen en una sola línea.
 Si dos registros son incompatibles (por ejemplo, la salida de alguien que ya había salido), SIGCI
@@ -210,20 +254,21 @@ los conserva y los informa arriba de la lista en vez de descartarlos.
 
 ![El panel de alertas en el minuto 58, con la emergencia primero](../apps/web/public/manual/alertas.png)
 
-| Alerta                       | Severidad                                | Qué hacer                                                |
-| ---------------------------- | ---------------------------------------- | -------------------------------------------------------- |
-| Emergencia de un bombero     | Crítica                                  | Activar el procedimiento de rescate de bomberos          |
-| Aire excedido                | Crítica                                  | Evaluar activar al equipo de intervención rápida         |
-| En reserva                   | Crítica                                  | Confirmar que el equipo está saliendo                    |
-| Sin Comandante del Incidente | Crítica                                  | Registrar quién asume el mando                           |
-| Equipo sin reporte           | Atención; crítica al doble del intervalo | Pedir presión por radio                                  |
-| Equipo debe salir            | Atención                                 | Ordenar la salida                                        |
-| Factor                       | La del factor                            | Revisar el factor en la vista Factores                   |
-| Equipos salen pronto         | Información                              | Preparar el relevo                                       |
-| Descanso                     | Atención                                 | Enviar a descanso a quienes llevan 2 cilindros seguidos  |
-| Relevo                       | Atención                                 | Planificar el relevo de quienes llevan 4 horas continuas |
-| Sin carros de reserva        | Atención                                 | Evaluar pedir refuerzos                                  |
-| Fin del periodo operacional  | Información; atención si venció          | Preparar o iniciar el siguiente periodo                  |
+| Alerta                          | Severidad                                   | Qué hacer                                                |
+| ------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| Emergencia de un bombero        | Crítica                                     | Activar el procedimiento de rescate de bomberos          |
+| Aire excedido                   | Crítica                                     | Evaluar activar al equipo de intervención rápida         |
+| En reserva                      | Crítica                                     | Confirmar que el equipo está saliendo                    |
+| Sin Comandante del Incidente    | Crítica                                     | Registrar quién asume el mando                           |
+| Equipo sin reporte              | Atención; crítica al doble del intervalo    | Pedir presión por radio                                  |
+| Equipo debe salir               | Atención                                    | Ordenar la salida                                        |
+| Factor                          | La del factor                               | Revisar el factor en la vista Factores                   |
+| Equipos salen pronto            | Información                                 | Preparar el relevo                                       |
+| Descanso                        | Atención                                    | Enviar a descanso a quienes llevan 2 cilindros seguidos  |
+| Relevo                          | Atención                                    | Planificar el relevo de quienes llevan 4 horas continuas |
+| Sin carros de reserva           | Atención                                    | Evaluar pedir refuerzos                                  |
+| Carro en un grifo con problemas | Atención; crítica si el grifo está sin agua | Conectar el carro a otro grifo en el Mapa                |
+| Fin del periodo operacional     | Información; atención si venció             | Preparar o iniciar el siguiente periodo                  |
 
 ## Claves
 
@@ -297,6 +342,8 @@ bomba de la Primera Compañía. La demo usa las letras del Cuerpo de Bomberos de
 - **Periodo operacional**: el tramo de tiempo para el que se fijan objetivos y asignaciones.
 - **Zona caliente, tibia y fría**: de mayor a menor riesgo; en la caliente se trabaja con ERA.
 - **Área de concentración**: donde esperan los carros y el personal disponibles.
+- **Grifo**: toma de agua de la red pública. En el mapa se nombran G-01, G-02 y así.
+- **Puesto de mando**: desde donde el CI conduce la emergencia, fuera del humo y del peligro.
 - **Clave 10**: el código del tipo de emergencia, por ejemplo 10-0-4.
 - **Clave radial**: el código con que se comunica algo por radio, por ejemplo 6-3, material mayor
   en el lugar.

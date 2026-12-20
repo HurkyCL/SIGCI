@@ -162,6 +162,32 @@ test('tablero', async ({ page }) => {
   });
 });
 
+test('mapa', async ({ page }) => {
+  // Más ancho que las demás capturas: el mapa necesita espacio para mostrar toda la escena.
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await abrirDemo(page, 72.5, 'Mapa');
+  await capturar(page, 'mapa', {
+    region: contenido(page),
+    margen: 'contenido',
+    alto: 860,
+    marcas: [
+      [contenido(page).getByText(/^Viento del/), 1],
+      [page.locator('[data-sel="sector:s-b"] polygon'), 2],
+      [page.locator('[data-sel="unidad:u-b1"] rect').nth(1), 3],
+      [
+        [
+          page.locator('[data-sel="unidad:u-b5"] rect').nth(1),
+          page.locator('[data-sel="grifo:g-04"] circle').nth(1),
+        ],
+        4,
+      ],
+      [page.locator('[data-sel="punto:p-mando"] rect'), 5],
+      [page.getByRole('button', { name: 'Acercar' }).locator('..'), 6, 'arriba'],
+      [page.getByRole('complementary', { name: 'Detalle del mapa' }), 7, 'arriba'],
+    ],
+  });
+});
+
 test('mando', async ({ page }) => {
   await page.setViewportSize({ width: ANCHO, height: 1150 });
   await abrirDemo(page, 125, 'Mando');
@@ -260,6 +286,12 @@ for (const [nombre, minuto, pestana] of [
     await capturar(page, nombre, { region: page.getByRole('tabpanel'), alto: 620 });
   });
 }
+
+test('inicio: el mapa solo', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await abrirDemo(page, 72.5, 'Mapa');
+  await capturar(page, 'inicio-mapa', { region: page.getByRole('application').locator('..') });
+});
 
 test.describe('celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true });

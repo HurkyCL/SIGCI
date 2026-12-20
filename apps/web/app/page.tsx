@@ -4,6 +4,7 @@ import { enlaceDemo, MOMENTOS_CLAVE, type MomentoClave } from '@/lib/momentos';
 import { cx } from '@/components/ui/estado';
 import escena from '../public/manual/escena.png';
 import tablero from '../public/manual/inicio-tablero.png';
+import mapa from '../public/manual/inicio-mapa.png';
 import controlEra from '../public/manual/inicio-era.png';
 import recursos from '../public/manual/inicio-recursos.png';
 import bitacora from '../public/manual/inicio-bitacora.png';
@@ -35,6 +36,15 @@ const ROLES: {
     alt: 'El tablero durante la emergencia: cifras de la escena, sectores con sus carros y equipos bajo ERA',
     ancla: 'tablero',
     vista: 'Tablero',
+  },
+  {
+    titulo: 'El mapa muestra dónde está cada cosa',
+    texto:
+      'Sectores por zona, cada carro con el grifo que usa, el puesto de mando y los peligros. Si un grifo pierde presión, el carro que lo usa aparece en las alertas.',
+    imagen: mapa,
+    alt: 'El mapa táctico: sectores por zona, carros, grifos con su estado y el peligro marcado en la bodega',
+    ancla: 'mapa',
+    vista: 'Mapa',
   },
   {
     titulo: 'El control de ERA lleva la cuenta del aire',
@@ -69,6 +79,7 @@ const TECNICA = [
   'TypeScript de punta a punta: el mismo dominio corre en la tablet, en el servidor y en las pruebas.',
   'La bitácora de eventos es la fuente de verdad. El estado se reconstruye a partir de ella, lo que permite auditar cada decisión y sincronizar sin conexión.',
   'Postgres con PostGIS para la geografía de la escena y seguridad por filas según el rol de cada usuario.',
+  'Mapa táctico dibujado en SVG y en metros: funciona sin conexión, se usa con teclado y sale en el informe impreso.',
   'Pruebas automáticas del cálculo de aire, las alertas, el simulador, el esquema de base de datos y la interfaz en un navegador real.',
 ];
 

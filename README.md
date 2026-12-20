@@ -28,12 +28,13 @@ La regla de diseño es simple: el CI no tiene tiempo para escribir. Otros roles 
 | Módulo             | Qué resuelve                                                                                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Control de ERA** | Registra ingresos con presión y hora. Estima cuándo debe salir cada equipo, recalcula con el consumo real de cada reporte y alerta por falta de reporte, reserva, aire excedido o emergencia. |
+| **Mapa**           | Sectores dibujados por zona, carros con el grifo que usa cada uno, puesto de mando, área de concentración y peligros. Avisa si un carro usa un grifo con problemas.                           |
 | **Recursos**       | Unidades por sector, personal disponible, cilindros seguidos y horas continuas en escena. Avisa cuando alguien necesita descanso o relevo.                                                    |
 | **Factores**       | Clima, agua, estructura, tránsito, lesionados, fallas de material: externos e internos, con severidad y resolución.                                                                           |
 | **Mando**          | El CI asume o traspasa el mando, inicia periodos operacionales con objetivos, define sectores y cambia la fase del incidente.                                                                 |
 | **Bitácora**       | Todo queda registrado con hora, autor y clave radial, sin posibilidad de editar ni borrar. Informe imprimible.                                                                                |
 
-La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (593 eventos, 130
+La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (612 eventos, 130
 ingresos con ERA con cilindros de 45 y 60 minutos, una emergencia en el interior, un colapso de techumbre y un relevo de mando). Se
 puede pausar, adelantar, saltar a momentos clave y registrar acciones propias. Si intervienes (por
 ejemplo, sacas antes a un equipo), el simulador deja de manejar a esa persona o unidad.
@@ -73,6 +74,8 @@ Decisiones principales:
   [ADR 0002](docs/adr/0002-bitacora-de-eventos.md)
 - **Postgres con PostGIS sobre Supabase.** Geografía de la escena, seguridad por filas según el rol y
   tiempo real entre tablets. [ADR 0003](docs/adr/0003-postgres-postgis-supabase.md)
+- **Mapa táctico en SVG, en metros.** Funciona sin conexión, se imprime en el informe y se usa con
+  teclado; queda listo para ponerle debajo un mapa real. [ADR 0004](docs/adr/0004-mapa-tactico-en-svg.md)
 
 El detalle del modelo de aire, con fórmulas y ejemplos, está en
 [docs/calculo-de-aire.md](docs/calculo-de-aire.md).
@@ -104,7 +107,8 @@ Para regenerar `supabase/seed.sql` desde el simulador: `pnpm --filter @sigci/sim
 - [x] Simulador de un incidente de 6 horas y demo interactiva
 - [x] Esquema Postgres + PostGIS con seguridad por rol, probado en CI
 - [ ] Supabase: autenticación por rol y tiempo real entre tablets
-- [ ] Mapa táctico con sectores dibujados y grifos de OpenStreetMap con su estado
+- [x] Mapa táctico con sectores dibujados, carros, grifos con su estado y puntos clave
+- [ ] Mapa real de fondo (OpenStreetMap) e importación de los grifos del Cuerpo
 - [ ] Capa forestal: focos satelitales (NASA FIRMS) y viento (Open-Meteo)
 - [ ] App instalable que funcione sin conexión
 - [ ] SAMU y Carabineros como recursos del incidente
