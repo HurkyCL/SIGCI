@@ -9,10 +9,13 @@ import {
   ETIQUETA_ESTADO_RECURSO,
   ETIQUETA_TIPO_PUNTO,
   estadoDeGrifo,
+  etiquetaConSigla,
   formatearHora,
   grifosCercanos,
   ingresosAbiertos,
+  nombrePunto,
   poligono,
+  PUNTOS_UNICOS,
   unidadesEnEscena,
   buscarUnidad,
   type Coordenadas,
@@ -24,6 +27,7 @@ import { Ban, CircleCheck, CircleHelp, Droplets, TriangleAlert } from 'lucide-re
 import { useEffect, useState } from 'react';
 import {
   MapaTactico,
+  MarcaPunto,
   ZONA_MAPA,
   COLOR_AGUA,
   type ModoMapa,
@@ -58,12 +62,6 @@ type Accion =
   | { tipo: 'mover_punto'; puntoId: string }
   | { tipo: 'marcar_punto'; punto: TipoPunto; nota: string }
   | { tipo: 'dibujar_sector'; sectorId: string; vertices: Coordenadas[] };
-
-/** El puesto de mando y el área de concentración son únicos: marcarlos de nuevo los mueve. */
-const ID_UNICO: Partial<Record<TipoPunto, string>> = {
-  puesto_mando: 'p-mando',
-  concentracion: 'p-concentracion',
-};
 
 export function VistaMapa({
   sim,
@@ -101,7 +99,11 @@ export function VistaMapa({
       if (p) sim.registrar('PUNTO_MARCADO', 'comandante', { punto: { ...p, ubicacion: c } });
       terminar();
     } else if (accion.tipo === 'marcar_punto') {
-      const id = ID_UNICO[accion.punto] ?? crearId('p');
+      // El PC, el Área de Espera, la ACV y la Base son únicos: marcarlos de nuevo los mueve.
+      const existente = PUNTOS_UNICOS.includes(accion.punto)
+        ? estado.puntos.find((x) => x.tipo === accion.punto)
+        : undefined;
+      const id = existente?.id ?? crearId('p');
       sim.registrar('PUNTO_MARCADO', 'comandante', {
         punto: {
           id,
@@ -125,7 +127,7 @@ export function VistaMapa({
       : accion.tipo === 'mover_punto'
         ? 'Toca el mapa donde queda el punto'
         : accion.tipo === 'marcar_punto'
-          ? `Toca el mapa donde va: ${ETIQUETA_TIPO_PUNTO[accion.punto].toLowerCase()}`
+          ? `Toca el mapa donde va: ${etiquetaConSigla(accion.punto)}`
           : `Toca el mapa para marcar cada esquina del área (${accion.vertices.length} ${
               accion.vertices.length === 1 ? 'punto' : 'puntos'
             })`;
@@ -219,6 +221,7 @@ export function VistaMapa({
         {!seleccion ? (
           <MarcarPunto
             activo={accion?.tipo === 'marcar_punto'}
+            marcados={new Set(sim.estado.puntos.map((x) => x.tipo))}
             alMarcar={(punto, nota) => setAccion({ tipo: 'marcar_punto', punto, nota })}
           />
         ) : null}
@@ -509,7 +512,7 @@ function DetallePunto({
   const p = sim.estado.puntos.find((x) => x.id === puntoId);
   if (!p) return null;
   return (
-    <Tarjeta titulo={ETIQUETA_TIPO_PUNTO[p.tipo]} subtitulo={p.nota} alCerrar={alCerrar}>
+    <Tarjeta titulo={nombrePunto(sim.estado.puntos, p)} subtitulo={p.nota} alCerrar={alCerrar}>
       <Boton variante="primario" onClick={alMover}>
         Mover en el mapa
       </Boton>
@@ -597,13 +600,17 @@ function Resumen({
 
 function MarcarPunto({
   activo,
+  marcados,
   alMarcar,
 }: {
   activo: boolean;
+  /** Tipos que ya están en el mapa, para avisar que una instalación única se moverá. */
+  marcados: ReadonlySet<TipoPunto>;
   alMarcar: (tipo: TipoPunto, nota: string) => void;
 }) {
   const [tipo, setTipo] = useState<TipoPunto>('peligro');
   const [nota, setNota] = useState('');
+  const seMueve = PUNTOS_UNICOS.includes(tipo) && marcados.has(tipo);
   return (
     <form
       className="flex flex-col gap-3 rounded-md border border-linea bg-tarjeta p-4"
@@ -618,11 +625,16 @@ function MarcarPunto({
         <Selector value={tipo} onChange={(e) => setTipo(e.target.value as TipoPunto)}>
           {(Object.keys(ETIQUETA_TIPO_PUNTO) as TipoPunto[]).map((t) => (
             <option key={t} value={t}>
-              {ETIQUETA_TIPO_PUNTO[t]}
+              {etiquetaConSigla(t)}
             </option>
           ))}
         </Selector>
       </Campo>
+      {seMueve ? (
+        <p className="text-[0.875rem] text-tinta-2">
+          Ya está en el mapa: hay una sola por incidente, así que se moverá al nuevo lugar.
+        </p>
+      ) : null}
       <Campo etiqueta="Nota (opcional)">
         <Entrada
           value={nota}
@@ -631,19 +643,36 @@ function MarcarPunto({
         />
       </Campo>
       <Boton type="submit" disabled={activo}>
-        {activo ? 'Toca el mapa' : 'Marcar en el mapa'}
+        {activo ? 'Toca el mapa' : seMueve ? 'Mover en el mapa' : 'Marcar en el mapa'}
       </Boton>
     </form>
   );
 }
 
+/** Símbolos de puntos en la leyenda: tipo, sigla dibujada y texto. */
+const PUNTOS_LEYENDA: [TipoPunto, string | undefined, string][] = [
+  ['puesto_comando', 'PC', etiquetaConSigla('puesto_comando')],
+  ['area_espera', 'E', etiquetaConSigla('area_espera')],
+  ['base', 'B', etiquetaConSigla('base')],
+  ['helipunto', 'H1', 'Helipunto (H1, H2…)'],
+  ['acv', 'ACV', etiquetaConSigla('acv')],
+  ['acceso', undefined, 'Acceso'],
+  ['peligro', undefined, 'Peligro'],
+];
+
 /** Qué significa cada símbolo del mapa. */
 function Leyenda() {
-  const item = (simbolo: React.ReactNode, texto: string) => (
+  const item = (simbolo: React.ReactNode, texto: string, viewBox = '-12 -12 24 24') => (
     <li key={texto} className="flex items-center gap-2">
-      <svg aria-hidden viewBox="-12 -12 24 24" className="size-5 shrink-0">
-        {simbolo}
-      </svg>
+      <span className="flex w-9 shrink-0 justify-center">
+        <svg
+          aria-hidden
+          viewBox={viewBox}
+          className={viewBox === '-12 -12 24 24' ? 'size-5' : 'h-6 w-9'}
+        >
+          {simbolo}
+        </svg>
+      </span>
       {texto}
     </li>
   );
@@ -668,7 +697,7 @@ function Leyenda() {
             stroke="#1b2836"
             strokeWidth={1.5}
           />,
-          'Carro en concentración',
+          'Carro en espera',
         )}
         {item(
           <line
@@ -730,24 +759,13 @@ function Leyenda() {
             ZONA_MAPA[z].etiqueta,
           ),
         )}
-        {item(
-          <rect x={-9} y={-9} width={18} height={18} rx={3} fill="#1f4e8c" />,
-          'Puesto de mando (PM)',
+        {PUNTOS_LEYENDA.map(([tipo, sigla, texto]) =>
+          item(
+            <MarcaPunto x={0} y={0} tipo={tipo} sigla={sigla} px={(n) => n} seleccionado={false} />,
+            texto,
+            '-19 -13 38 26',
+          ),
         )}
-        {item(
-          <rect
-            x={-9}
-            y={-9}
-            width={18}
-            height={18}
-            rx={3}
-            fill="white"
-            stroke="#1f4e8c"
-            strokeWidth={2}
-          />,
-          'Área de concentración (AC)',
-        )}
-        {item(<polygon points="0,-10 10,8 -10,8" fill="#dc3c3d" />, 'Peligro')}
       </ul>
     </details>
   );

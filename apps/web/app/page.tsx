@@ -40,7 +40,7 @@ const ROLES: {
   {
     titulo: 'El mapa muestra dónde está cada cosa',
     texto:
-      'Sectores por zona, cada carro con el grifo que usa, el puesto de mando y los peligros. Si un grifo pierde presión, el carro que lo usa aparece en las alertas.',
+      'Sectores por zona, cada carro con el grifo que usa, las instalaciones del SCI como el Puesto de Comando y la Base, y los peligros. Si un grifo pierde presión, el carro que lo usa aparece en las alertas.',
     imagen: mapa,
     alt: 'El mapa táctico: sectores por zona, carros, grifos con su estado y el peligro marcado en la bodega',
     ancla: 'mapa',

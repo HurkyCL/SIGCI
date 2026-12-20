@@ -20,13 +20,8 @@ import { useState } from 'react';
 import type { Simulacion } from '@/lib/useSimulacion';
 import { Boton, Segmentado, Seccion, Selector } from '@/components/ui/controles';
 
-const ESTADOS_UNIDAD: EstadoRecurso[] = [
-  'en_concentracion',
-  'asignado',
-  'fuera_de_servicio',
-  'retirado',
-];
-const ESTADOS_PERSONAL: EstadoRecurso[] = ['en_concentracion', 'en_descanso', 'retirado'];
+const ESTADOS_UNIDAD: EstadoRecurso[] = ['en_espera', 'asignado', 'fuera_de_servicio', 'retirado'];
+const ESTADOS_PERSONAL: EstadoRecurso[] = ['en_espera', 'en_descanso', 'retirado'];
 
 type Filtro = 'todos' | 'disponibles' | 'descanso' | 'requieren';
 
@@ -83,8 +78,7 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
       continuo: minutosEntre(p.inicioTramoContinuo, ahora),
     }))
     .filter(({ p, continuo }) => {
-      if (filtro === 'disponibles')
-        return p.estado === 'en_concentracion' && !dentro.has(p.voluntarioId);
+      if (filtro === 'disponibles') return p.estado === 'en_espera' && !dentro.has(p.voluntarioId);
       if (filtro === 'descanso') return p.estado === 'en_descanso';
       if (filtro === 'requieren')
         return (
@@ -256,9 +250,7 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                         ) : (
                           <Selector
                             aria-label={`Estado de ${v?.nombre}`}
-                            value={
-                              ESTADOS_PERSONAL.includes(p.estado) ? p.estado : 'en_concentracion'
-                            }
+                            value={ESTADOS_PERSONAL.includes(p.estado) ? p.estado : 'en_espera'}
                             className="min-h-9 w-48"
                             onChange={(e) =>
                               sim.registrar('PERSONAL_ESTADO', 'recursos', {

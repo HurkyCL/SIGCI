@@ -247,6 +247,47 @@ test.describe('mapa táctico', () => {
     ).toBeVisible();
   });
 
+  test('el CI marca instalaciones del SCI con su sigla', async ({ page }) => {
+    await abrirDemoEn(page, 30);
+    await pestana(page, 'Mapa').click();
+    const detalle = page.getByRole('complementary', { name: 'Detalle del mapa' });
+    const formulario = page.locator('form', { hasText: 'Marcar un punto' });
+    // El formulario queda bajo el mapa: al usarlo la página se desplaza, así que la posición
+    // del mapa se mide justo antes de tocarlo.
+    const tocarMapa = async (x: number, y: number) => {
+      const mapa = page.getByRole('application');
+      await mapa.scrollIntoViewIfNeeded();
+      const caja = (await mapa.boundingBox())!;
+      await page.mouse.click(caja.x + caja.width * x, caja.y + caja.height * y);
+    };
+
+    // El Área de Espera ya existe: hay una por incidente, así que marcarla de nuevo la mueve.
+    await formulario.getByLabel('Qué marcar').selectOption('area_espera');
+    await expect(formulario.getByText(/Ya está en el mapa/)).toBeVisible();
+    await formulario.getByRole('button', { name: 'Mover en el mapa' }).click();
+    await tocarMapa(0.12, 0.7);
+    await expect(detalle.getByRole('heading', { name: 'Área de Espera (E)' })).toBeVisible();
+    await detalle.getByRole('button', { name: 'Cerrar' }).click();
+
+    // Los helipuntos pueden ser varios y se numeran.
+    for (const [x, nombre] of [
+      [0.5, 'Helipunto H1'],
+      [0.62, 'Helipunto H2'],
+    ] as const) {
+      await formulario.getByLabel('Qué marcar').selectOption('helipunto');
+      await formulario.getByRole('button', { name: 'Marcar en el mapa' }).click();
+      await tocarMapa(x, 0.72);
+      await expect(detalle.getByRole('heading', { name: nombre })).toBeVisible();
+      await detalle.getByRole('button', { name: 'Cerrar' }).click();
+    }
+    await expect(page.locator('[data-sel^="punto:"]', { hasText: 'H2' })).toBeVisible();
+
+    await pestana(page, 'Bitácora').click();
+    const registros = page.getByRole('tabpanel');
+    await expect(registros.getByText('Se mueve el Área de Espera (E) en el mapa')).toBeVisible();
+    await expect(registros.getByText('Se marca el helipunto H2 en el mapa')).toBeVisible();
+  });
+
   test('el mapa se usa en un celular @celular', async ({ page }) => {
     await abrirDemoEn(page, 60);
     await pestana(page, 'Mapa').click();

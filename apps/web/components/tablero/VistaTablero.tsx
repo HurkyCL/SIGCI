@@ -35,7 +35,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
   const disponiblesERA = personal.filter((p) => {
     const v = buscarVoluntario(estado.catalogo, p.voluntarioId);
     return (
-      p.estado === 'en_concentracion' &&
+      p.estado === 'en_espera' &&
       v?.certificaciones.includes('ERA') &&
       p.cilindrosDesdeDescanso < config.cilindrosAntesDeDescanso
     );
@@ -43,7 +43,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
 
   const sectores = [...estado.sectores].sort((a, b) => ORDEN_ZONA[a.zona] - ORDEN_ZONA[b.zona]);
   const enReserva = unidades.filter(
-    (u) => u.estado === 'en_concentracion' || u.estado === 'fuera_de_servicio',
+    (u) => u.estado === 'en_espera' || u.estado === 'fuera_de_servicio',
   );
 
   return (
@@ -57,7 +57,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
         <Cifra
           etiqueta="Disponibles para ERA"
           valor={disponiblesERA}
-          detalle="En concentración, sin descanso pendiente"
+          detalle="En espera, sin descanso pendiente"
         />
         <Cifra
           etiqueta="Personal en escena"
@@ -67,7 +67,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
         <Cifra
           etiqueta="Unidades en escena"
           valor={resumen.unidadesEnEscena}
-          detalle={`${resumen.unidadesPorEstado.en_concentracion} en reserva`}
+          detalle={`${resumen.unidadesPorEstado.en_espera} en reserva`}
         />
         <Cifra
           etiqueta="Cilindros consumidos"
@@ -156,7 +156,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
               <h3 id="sector-reserva" className="rotulo text-[1.375rem] font-semibold">
                 Reserva
               </h3>
-              <p className="text-[0.8125rem] text-tinta-2">Área de concentración y descanso</p>
+              <p className="text-[0.8125rem] text-tinta-2">Área de Espera y descanso</p>
             </header>
             <ul className="flex flex-col gap-1.5">
               {enReserva.length === 0 ? (

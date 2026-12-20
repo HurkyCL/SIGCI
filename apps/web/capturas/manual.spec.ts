@@ -181,7 +181,7 @@ test('mapa', async ({ page }) => {
         ],
         4,
       ],
-      [page.locator('[data-sel="punto:p-mando"] rect'), 5],
+      [page.locator('[data-sel="punto:p-comando"] rect'), 5],
       [page.getByRole('button', { name: 'Acercar' }).locator('..'), 6, 'arriba'],
       [page.getByRole('complementary', { name: 'Detalle del mapa' }), 7, 'arriba'],
     ],
@@ -289,7 +289,8 @@ for (const [nombre, minuto, pestana] of [
 
 test('inicio: el mapa solo', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 980 });
-  await abrirDemo(page, 72.5, 'Mapa');
+  // Minuto 125: ya están el Puesto de Comando, el Área de Espera y la Base.
+  await abrirDemo(page, 125, 'Mapa');
   await capturar(page, 'inicio-mapa', { region: page.getByRole('application').locator('..') });
 });
 

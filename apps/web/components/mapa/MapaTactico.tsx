@@ -8,6 +8,8 @@ import {
   ETIQUETA_ESTADO_RECURSO,
   ETIQUETA_TIPO_PUNTO,
   ingresosAbiertos,
+  nombrePunto,
+  siglaPunto,
   unidadesEnEscena,
   vertices,
   vientoActual,
@@ -48,6 +50,10 @@ const TINTA = '#1b2836';
 const TINTA_2 = '#556270';
 const MARCADOR = '#1f4e8c';
 const CRITICO = '#dc3c3d';
+/** Colores de las instalaciones según el curso SCI: PC naranja, E/B/H amarillos, letras negras. */
+const NARANJA_SCI = '#f28c28';
+const AMARILLO_SCI = '#ffd23f';
+const NEGRO_SCI = '#1a1a1a';
 
 const BASE_COLORES = {
   fondo: '#e8ecef',
@@ -563,13 +569,14 @@ export function MapaTactico({
               {...elegible(
                 'punto',
                 pt.id,
-                `${ETIQUETA_TIPO_PUNTO[pt.tipo]}${pt.nota ? `: ${pt.nota}` : ''}`,
+                `${nombrePunto(estado.puntos, pt)}${pt.nota ? `: ${pt.nota}` : ''}`,
               )}
             >
               <MarcaPunto
                 x={p.x}
                 y={p.y}
                 tipo={pt.tipo}
+                sigla={siglaPunto(estado.puntos, pt)}
                 px={px}
                 seleccionado={esSel('punto', pt.id)}
               />
@@ -862,29 +869,46 @@ function MarcaGrifo({
   }
 }
 
-function MarcaPunto({
+/**
+ * Símbolo de un punto marcado. Las instalaciones siguen el curso SCI de Bomberos de Chile:
+ * el Puesto de Comando es un rectángulo naranja con «PC»; el Área de Espera, la Base y los
+ * helipuntos son círculos amarillos con su letra. El curso no define símbolo para el ACV: se
+ * dibuja con el mismo estilo amarillo y sus siglas.
+ */
+export function MarcaPunto({
   x,
   y,
   tipo,
+  sigla,
   px,
   seleccionado,
 }: {
   x: number;
   y: number;
   tipo: TipoPunto;
+  /** Texto dentro del símbolo, por ejemplo «H2». */
+  sigla?: string;
   px: (n: number) => number;
   seleccionado: boolean;
 }) {
+  const ancho = tipo === 'puesto_comando' || tipo === 'acv';
   const anillo = seleccionado ? (
-    <circle cx={x} cy={y} r={px(17)} fill="none" stroke={MARCADOR} strokeWidth={px(3)} />
+    <circle
+      cx={x}
+      cy={y}
+      r={px(ancho ? 23 : 18)}
+      fill="none"
+      stroke={MARCADOR}
+      strokeWidth={px(3)}
+    />
   ) : null;
-  const letra = (texto: string, color: string) => (
+  const letra = (texto: string, color: string, tamano = 12) => (
     <text
       x={x}
       y={y + px(0.5)}
       textAnchor="middle"
       dominantBaseline="central"
-      fontSize={px(12)}
+      fontSize={px(tamano)}
       fontWeight={700}
       fill={color}
       style={{ fontFamily: 'var(--font-rotulo)' }}
@@ -894,29 +918,55 @@ function MarcaPunto({
   );
   const s = px(11);
   switch (tipo) {
-    case 'puesto_mando':
-      return (
-        <g>
-          {anillo}
-          <rect x={x - s} y={y - s} width={2 * s} height={2 * s} rx={px(3)} fill={MARCADOR} />
-          {letra('PM', 'white')}
-        </g>
-      );
-    case 'concentracion':
+    case 'puesto_comando':
       return (
         <g>
           {anillo}
           <rect
-            x={x - s}
+            x={x - px(17)}
             y={y - s}
-            width={2 * s}
+            width={px(34)}
             height={2 * s}
-            rx={px(3)}
-            fill="white"
-            stroke={MARCADOR}
-            strokeWidth={px(2)}
+            rx={px(2)}
+            fill={NARANJA_SCI}
+            stroke={NEGRO_SCI}
+            strokeWidth={px(1.5)}
           />
-          {letra('AC', MARCADOR)}
+          {letra(sigla ?? 'PC', NEGRO_SCI, 13)}
+        </g>
+      );
+    case 'acv':
+      return (
+        <g>
+          {anillo}
+          <rect
+            x={x - px(18)}
+            y={y - s}
+            width={px(36)}
+            height={2 * s}
+            rx={s}
+            fill={AMARILLO_SCI}
+            stroke={NEGRO_SCI}
+            strokeWidth={px(1.5)}
+          />
+          {letra(sigla ?? 'ACV', NEGRO_SCI, 11)}
+        </g>
+      );
+    case 'area_espera':
+    case 'base':
+    case 'helipunto':
+      return (
+        <g>
+          {anillo}
+          <circle
+            cx={x}
+            cy={y}
+            r={px(12.5)}
+            fill={AMARILLO_SCI}
+            stroke={NEGRO_SCI}
+            strokeWidth={px(1.5)}
+          />
+          {letra(sigla ?? '', NEGRO_SCI, sigla && sigla.length > 1 ? 11 : 13)}
         </g>
       );
     case 'acceso':
