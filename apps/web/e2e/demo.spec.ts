@@ -190,6 +190,25 @@ test('sacar antes a un bombero no deja registros imposibles en la bitácora', as
   await expect(page.getByText(/registros? por revisar/)).toHaveCount(0);
 });
 
+test('la dotación de un carro pasa a «Con su unidad» cuando el carro trabaja', async ({ page }) => {
+  await abrirDemoEn(page, 45);
+  await pestana(page, 'Recursos').click();
+  const personas = page.getByRole('table').nth(1).getByRole('row');
+  const filtro = (nombre: string) => page.getByRole('radio', { name: nombre, exact: true }).click();
+
+  // El H-1 trabaja en la exposición oriente: su dotación no está en el Área de Espera.
+  await filtro('Con su unidad');
+  const delH1 = personas.filter({ hasText: 'H-1' });
+  const cuantos = await delH1.count();
+  expect(cuantos).toBeGreaterThan(0);
+  await filtro('En espera');
+  await expect(delH1).toHaveCount(0);
+
+  // Al dejar el carro en espera, su gente queda disponible sin registrar a cada persona.
+  await page.getByLabel('Estado de H-1').selectOption({ label: 'En espera' });
+  await expect(delH1).toHaveCount(cuantos);
+});
+
 test('dos salidas del mismo bombero quedan a la vista como registro por revisar', async ({
   page,
 }) => {

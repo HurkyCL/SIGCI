@@ -89,7 +89,7 @@ export function Segmentado<T extends string>({
     <div
       role="radiogroup"
       aria-label={nombre}
-      className="inline-flex rounded-md border border-linea bg-tarjeta p-0.5"
+      className="inline-flex max-w-full flex-wrap rounded-md border border-linea bg-tarjeta p-0.5"
     >
       {opciones.map((o) => (
         <button

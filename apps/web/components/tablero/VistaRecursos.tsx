@@ -2,6 +2,7 @@
 
 import {
   ETIQUETA_ESTADO_RECURSO,
+  ETIQUETA_SITUACION,
   buscarCompania,
   buscarSector,
   buscarUnidad,
@@ -12,6 +13,7 @@ import {
   ingresosAbiertos,
   minutosEntre,
   personalEnEscena,
+  situacionPersonal,
   unidadesEnEscena,
   type EstadoRecurso,
 } from '@sigci/core';
@@ -23,7 +25,7 @@ import { Boton, Segmentado, Seccion, Selector } from '@/components/ui/controles'
 const ESTADOS_UNIDAD: EstadoRecurso[] = ['en_espera', 'asignado', 'fuera_de_servicio', 'retirado'];
 const ESTADOS_PERSONAL: EstadoRecurso[] = ['en_espera', 'en_descanso', 'retirado'];
 
-type Filtro = 'todos' | 'disponibles' | 'descanso' | 'requieren';
+type Filtro = 'todos' | 'disponibles' | 'con_su_unidad' | 'descanso' | 'requieren';
 
 function LlegadaUnidad({ sim }: { sim: Simulacion }) {
   const { estado } = sim;
@@ -78,7 +80,9 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
       continuo: minutosEntre(p.inicioTramoContinuo, ahora),
     }))
     .filter(({ p, continuo }) => {
-      if (filtro === 'disponibles') return p.estado === 'en_espera' && !dentro.has(p.voluntarioId);
+      const situacion = situacionPersonal(estado, p);
+      if (filtro === 'disponibles') return situacion === 'en_espera';
+      if (filtro === 'con_su_unidad') return situacion === 'con_su_unidad';
       if (filtro === 'descanso') return p.estado === 'en_descanso';
       if (filtro === 'requieren')
         return (
@@ -195,7 +199,8 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
             alCambiar={setFiltro}
             opciones={[
               { valor: 'todos', etiqueta: 'Todos' },
-              { valor: 'disponibles', etiqueta: 'Disponibles' },
+              { valor: 'disponibles', etiqueta: 'En espera' },
+              { valor: 'con_su_unidad', etiqueta: 'Con su unidad' },
               { valor: 'descanso', etiqueta: 'En descanso' },
               { valor: 'requieren', etiqueta: 'Requieren descanso o relevo' },
             ]}
@@ -261,7 +266,8 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                           >
                             {ESTADOS_PERSONAL.map((e) => (
                               <option key={e} value={e}>
-                                {ETIQUETA_ESTADO_RECURSO[e]}
+                                {/* Fuera del descanso, vuelve con su carro si este trabaja. */}
+                                {ETIQUETA_SITUACION[situacionPersonal(estado, { ...p, estado: e })]}
                               </option>
                             ))}
                           </Selector>

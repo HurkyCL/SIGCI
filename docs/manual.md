@@ -86,7 +86,8 @@ La escena completa de un vistazo. Es la vista del CI.
 ![El tablero en el minuto 58: el equipo E-18 del interior está en emergencia](../apps/web/public/manual/tablero.png)
 
 1. **Cifras de la escena**: personas bajo ERA, personas disponibles para ingresar (en espera y
-   sin descanso pendiente), personal en escena, carros en escena y cilindros consumidos.
+   sin descanso pendiente) y cuántas más hay con su unidad, personal en escena, carros en escena y
+   cilindros consumidos.
 2. **Un sector por columna**, de la zona caliente a la fría, con los carros asignados y su tarea.
    Al final está la reserva: los carros en espera o fuera de servicio.
 3. **Tarjeta de equipo**: el código (por ejemplo, E-20), el tiempo dentro, el estado del equipo, la
@@ -236,7 +237,17 @@ Carros y personal en la escena. La usa el encargado de recursos.
 3. **Personal**: el tiempo continuo en escena, los cilindros seguidos sobre el total y el tiempo
    total bajo ERA. Un triángulo marca a quien necesita descanso (2 cilindros seguidos) o relevo (4
    horas continuas). Enviar a alguien a descanso reinicia ambos conteos. Los filtros muestran solo a
-   los disponibles, a los que descansan o a los que requieren descanso o relevo.
+   los que están en espera, con su unidad, en descanso o requieren descanso o relevo.
+
+El estado de cada persona sigue al de su carro, sin que nadie lo registre:
+
+| Estado        | Quién                                                                           |
+| ------------- | ------------------------------------------------------------------------------- |
+| Con su unidad | Su carro está asignado: trabaja con él. Quien sale del ERA vuelve aquí          |
+| En espera     | Está disponible: su carro espera, quedó fuera de servicio o llegó por su cuenta |
+| Bajo ERA      | Tiene un ingreso abierto en Control de ERA                                      |
+| En descanso   | Recursos lo envió a descansar                                                   |
+| Retirado      | Ya dejó la escena                                                               |
 
 ## Factores
 

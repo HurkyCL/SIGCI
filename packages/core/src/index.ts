@@ -8,6 +8,7 @@ export * from './eventos';
 export * from './formato';
 export * from './versiones';
 export * from './estado';
+export * from './personal';
 export * from './alertas';
 export * from './resumen';
 export * from './bitacora';
