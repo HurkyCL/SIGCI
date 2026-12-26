@@ -66,7 +66,7 @@ describe('versión de los eventos', () => {
     const copia = JSON.stringify(antiguos);
     const estado = proyectar([...eventosBase(), ...antiguos], catalogo);
 
-    expect(estado.inconsistencias).toEqual([]);
+    expect(estado.avisos).toEqual([]);
     expect(estado.unidades[0]?.estado).toBe('en_espera');
     expect(estado.personal.find((p) => p.voluntarioId === 'v2')?.estado).toBe('en_espera');
     expect(estado.puntos.map((p) => p.tipo)).toEqual(['puesto_comando', 'area_espera']);
@@ -92,17 +92,18 @@ describe('versión de los eventos', () => {
       catalogo,
     );
     expect(estado.unidades[0]?.estado).toBe('en_espera');
-    expect(estado.inconsistencias).toEqual([
-      expect.stringContaining('versión más nueva'),
-      expect.stringContaining('no conoce este tipo'),
+    expect(estado.avisos.map((a) => `${a.registro}: ${a.motivo}`)).toEqual([
+      expect.stringMatching(/^Estado de un carro: .*versión más nueva/),
+      expect.stringMatching(/^Registro desconocido: .*no conoce este tipo/),
     ]);
   });
 
   it('un registro antiguo sin datos se informa en vez de fallar', () => {
-    const punto = guardado('PUNTO_MARCADO', { punto: null }, 1);
     expect(leerEvento(guardado('UNIDAD_ESTADO', null, 1))).toEqual({
-      problema: 'El registro no tiene datos.',
+      problema: expect.stringContaining('(datos)'),
     });
-    expect(leerEvento(punto)).toMatchObject({ evento: { datos: { punto: null } } });
+    expect(leerEvento(guardado('PUNTO_MARCADO', { punto: null }, 1))).toEqual({
+      problema: expect.stringContaining('(punto)'),
+    });
   });
 });

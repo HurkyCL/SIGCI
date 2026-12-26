@@ -25,7 +25,7 @@ describe('escenario de demostración', () => {
 
   it('produce una bitácora consistente, sin eventos imposibles', () => {
     const estado = proyectar(demo.eventos, demo.catalogo);
-    expect(estado.inconsistencias).toEqual([]);
+    expect(estado.avisos).toEqual([]);
   });
 
   it('termina sin nadie dentro y con el incidente extinguido', () => {

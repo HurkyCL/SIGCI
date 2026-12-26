@@ -8,14 +8,14 @@ describe('proyectar', () => {
     expect(estado.incidente?.fase).toBe('activo');
     expect(estado.unidades).toHaveLength(1);
     expect(estado.personal.map((p) => p.voluntarioId)).toEqual(['v1', 'v2']);
-    expect(estado.inconsistencias).toEqual([]);
+    expect(estado.avisos).toEqual([]);
   });
 
   it('ordena los eventos aunque lleguen desordenados', () => {
     const eventos = eventosBase().reverse();
     const estado = proyectar(eventos, catalogo);
     expect(estado.incidente).toBeDefined();
-    expect(estado.inconsistencias).toEqual([]);
+    expect(estado.avisos).toEqual([]);
   });
 
   it('aplica solo los eventos hasta el instante indicado', () => {
@@ -98,7 +98,7 @@ describe('proyectar', () => {
     expect(v2?.inicioTramoContinuo).toBe(min(61));
   });
 
-  it('reporta inconsistencias sin romper la proyección', () => {
+  it('avisa de un registro que no calza, sin romper la proyección', () => {
     const ingreso = evento('ERA_INGRESO', min(10), 'control_era', {
       ingresoId: 'i1',
       voluntarioId: 'v2',
@@ -119,7 +119,15 @@ describe('proyectar', () => {
     });
     const estado = proyectar([...eventosBase(), ingreso, duplicado], catalogo);
     expect(estado.ingresosERA).toHaveLength(1);
-    expect(estado.inconsistencias).toHaveLength(1);
+    expect(estado.avisos).toEqual([
+      {
+        eventoId: duplicado.id,
+        en: min(11),
+        autor: 'control_era',
+        registro: 'Ingreso con ERA',
+        motivo: 'Luis Soto ya estaba dentro con el equipo E-1, sin salida registrada.',
+      },
+    ]);
   });
 
   it('genera una bitácora legible para cada evento', () => {

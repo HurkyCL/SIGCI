@@ -81,6 +81,8 @@ Decisiones principales:
   [ADR 0005](docs/adr/0005-una-sola-fuente-de-reglas.md)
 - **Cada evento lleva la versión de su formato.** Los antiguos se traducen al leerlos y la bitácora
   queda como se escribió. [ADR 0006](docs/adr/0006-version-en-los-eventos.md)
+- **Un registro dañado no deja a nadie sin tablero.** Los datos se validan al leerlos y lo que no
+  calza queda a la vista para revisarlo. [ADR 0007](docs/adr/0007-validar-al-leer.md)
 
 El detalle del modelo de aire, con fórmulas y ejemplos, está en
 [docs/calculo-de-aire.md](docs/calculo-de-aire.md).

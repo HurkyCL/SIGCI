@@ -1,4 +1,5 @@
 import { VERSION_FORMATO, type Evento, type TipoEvento } from './eventos';
+import { datoInvalido } from './formato';
 import type { Id, Instante, RolUsuario } from './tipos';
 
 /**
@@ -50,7 +51,7 @@ export const TRADUCTORES: Partial<Record<TipoEvento, Record<number, (datos: Dato
 const esTipoConocido = (tipo: string): tipo is TipoEvento => Object.hasOwn(VERSION_FORMATO, tipo);
 
 /**
- * Lee un evento guardado y lo lleva al formato vigente. No modifica el original: la bitácora queda
+ * Lee un evento guardado, lo lleva al formato vigente y revisa sus datos. No modifica el original: la bitácora queda
  * como se escribió. Si no se puede leer, explica por qué en vez de fallar.
  */
 export function leerEvento(guardado: EventoGuardado): Lectura {
@@ -62,11 +63,18 @@ export function leerEvento(guardado: EventoGuardado): Lectura {
   if (version > vigente) {
     return { problema: 'Se registró con una versión más nueva de SIGCI. Actualiza la app.' };
   }
-  // El caso habitual: ya está en el formato vigente.
-  if (version === vigente) return { evento: guardado as Evento };
-  if (!esObjeto(guardado.datos)) return { problema: 'El registro no tiene datos.' };
 
-  let datos = guardado.datos;
-  for (let v = version; v < vigente; v += 1) datos = TRADUCTORES[tipo]?.[v]?.(datos) ?? datos;
+  let { datos } = guardado;
+  for (let v = version; v < vigente && esObjeto(datos); v += 1) {
+    datos = TRADUCTORES[tipo]?.[v]?.(datos) ?? datos;
+  }
+  const invalido = datoInvalido(tipo, datos);
+  if (invalido !== undefined) {
+    return {
+      problema: `Llegó con datos incompletos o dañados (${invalido}). Regístralo de nuevo.`,
+    };
+  }
+  // Lo habitual es que ya esté en el formato vigente: se usa tal cual, sin copiarlo.
+  if (version === vigente) return { evento: guardado as Evento };
   return { evento: { ...guardado, version: vigente, datos } as Evento };
 }

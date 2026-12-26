@@ -269,8 +269,11 @@ nuevo.
    escena, los factores y la bitácora completa con sus claves. Desde el diálogo de impresión se puede guardar como PDF.
 
 Los ingresos, reportes y salidas de un mismo equipo registrados juntos aparecen en una sola línea.
-Si dos registros son incompatibles (por ejemplo, la salida de alguien que ya había salido), SIGCI
-los conserva y los informa arriba de la lista en vez de descartarlos.
+
+**Registros por revisar.** Si un registro no calza con los demás (por ejemplo, la salida de alguien
+que ya había salido) o llega con datos dañados, SIGCI lo conserva y lo muestra arriba de la bitácora,
+con su hora, quién lo hizo y por qué no calza. La pestaña **Bitácora** indica cuántos hay. Confirma
+qué pasó y, si hace falta, registra la corrección: el original no se borra.
 
 ## Alertas
 

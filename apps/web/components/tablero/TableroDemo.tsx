@@ -1,6 +1,7 @@
 'use client';
 
 import { factoresActivos, type Alerta } from '@sigci/core';
+import { TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimulacion } from '@/lib/useSimulacion';
@@ -116,14 +117,14 @@ export function TableroDemo() {
     [sim.estado],
   );
 
-  const pestanas: { id: Vista; etiqueta: string; cuenta?: number }[] = [
+  const pestanas: { id: Vista; etiqueta: string; cuenta?: number; porRevisar?: number }[] = [
     { id: 'tablero', etiqueta: 'Tablero' },
     { id: 'mapa', etiqueta: 'Mapa' },
     { id: 'mando', etiqueta: 'Mando' },
     { id: 'era', etiqueta: 'Control de ERA', cuenta: equiposDentro },
     { id: 'recursos', etiqueta: 'Recursos', cuenta: sim.resumen.unidadesEnEscena },
     { id: 'factores', etiqueta: 'Factores', cuenta: factoresActivos(sim.estado).length },
-    { id: 'bitacora', etiqueta: 'Bitácora' },
+    { id: 'bitacora', etiqueta: 'Bitácora', porRevisar: sim.estado.avisos.length },
   ];
 
   const elegirAlerta = (a: Alerta) => {
@@ -195,6 +196,13 @@ export function TableroDemo() {
                 {p.cuenta !== undefined ? (
                   <span className="cifras rounded-full bg-pizarra px-2 py-0.5 text-[0.8125rem] text-tinta-2">
                     {p.cuenta}
+                  </span>
+                ) : null}
+                {p.porRevisar ? (
+                  <span className="cifras tinte-aviso flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8125rem] text-tinta">
+                    <TriangleAlert aria-hidden size={14} strokeWidth={2.4} />
+                    {p.porRevisar}
+                    <span className="sr-only"> por revisar</span>
                   </span>
                 ) : null}
               </button>

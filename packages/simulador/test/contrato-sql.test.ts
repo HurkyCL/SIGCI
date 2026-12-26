@@ -12,6 +12,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Aleatorio, generarIncidenteDemo } from '../src';
 import { crearBase, insertarEventos } from './base-de-datos';
+import { danar } from './danar';
 
 /**
  * Contrato entre las dos formas de calcular el estado (ADR 0005): el núcleo en TypeScript, que es la
@@ -109,7 +110,10 @@ beforeAll(async () => {
 afterAll(() => db?.close());
 
 /** Envía las tandas a la base, en ese orden de llegada, y compara. Al final deshace todo. */
-async function comparar(tandas: readonly (readonly EventoGuardado[])[]): Promise<void> {
+async function comparar(
+  tandas: readonly (readonly EventoGuardado[])[],
+  caso?: string,
+): Promise<void> {
   const nucleo = segunNucleo(proyectar(tandas.flat(), demo.catalogo));
   let base: Foto | undefined;
   await db.transaction(async (tx) => {
@@ -117,7 +121,7 @@ async function comparar(tandas: readonly (readonly EventoGuardado[])[]): Promise
     base = await segunBase(tx);
     await tx.rollback();
   });
-  expect(base).toEqual(nucleo);
+  expect(base, caso).toEqual(nucleo);
 }
 
 /** Cada evento llega por separado. */
@@ -202,6 +206,56 @@ describe('contrato: la base calcula lo mismo que el núcleo', () => {
     },
   };
   const { geometria: _area, ...sinArea } = sector;
+
+  const conArea = evento('SECTOR_DEFINIDO', min(8), 'comandante', {
+    sector: { ...sector, descripcion: 'Entrada de camiones' },
+  });
+  it.each<[string, Evento]>([
+    ['FASE_CAMBIADA', evento('FASE_CAMBIADA', min(8), 'comandante', { fase: 'controlado' })],
+    ['SECTOR_DEFINIDO', conArea],
+    [
+      'UNIDAD_LLEGO',
+      evento('UNIDAD_LLEGO', min(5), 'recursos', { unidadId: 'u-b1', dotacion: ['v-001'] }),
+    ],
+    [
+      'UNIDAD_ESTADO',
+      evento('UNIDAD_ESTADO', min(8), 'recursos', {
+        unidadId: 'u-b1',
+        estado: 'fuera_de_servicio',
+        sectorId: 's-x',
+        tarea: 'Falla de la bomba',
+      }),
+    ],
+    ['UNIDAD_UBICADA', ubica(8, -36.83, 'g-02')],
+    [
+      'GRIFO_ESTADO',
+      evento('GRIFO_ESTADO', min(8), 'recursos', {
+        grifoId: 'g-01',
+        estado: 'sin_agua',
+        nota: 'Seco',
+      }),
+    ],
+    [
+      'PUNTO_MARCADO',
+      evento('PUNTO_MARCADO', min(8), 'comandante', {
+        punto: {
+          id: 'p-x',
+          tipo: 'peligro',
+          ubicacion: { lat: -36.82, lng: -73.04 },
+          nota: 'Muro inestable',
+        },
+      }),
+    ],
+  ])(
+    'un evento %s dañado se guarda, y ambos lo ignoran o lo aplican igual',
+    async (tipo, original) => {
+      const antes = tipo === 'UNIDAD_LLEGO' ? [inicio] : [inicio, llega(5)];
+      for (const { caso, evento: danado } of danar(original)) {
+        await comparar(deAUno([...antes, danado, ubica(7, -36.82, 'g-01')]), caso);
+      }
+    },
+    30_000,
+  );
 
   it.each<[string, EventoGuardado[]]>([
     [

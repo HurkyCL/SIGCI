@@ -24,10 +24,10 @@ puede enviar eventos escritos por una versión anterior de la app.
 
 ## Cómo cambiar un formato
 
-1. Sube el número del tipo en `VERSION_FORMATO`.
+1. Sube el número del tipo en `VERSION_FORMATO` y ajusta sus reglas en `formato.ts` (ADR 0007).
 2. Agrega en `TRADUCTORES` el paso desde la versión anterior. Los pasos existentes no se borran.
 3. Repite ambos en la base con una migración nueva: `version_formato()` y, si la base lee ese tipo,
-   `datos_vigentes()`.
+   `datos_vigentes()` y `datos_validos()`.
 4. Regenera el seed con `pnpm --filter @sigci/simulador seed`.
 
 Las pruebas fallan si falta un traductor o si la versión de la base no coincide con la del núcleo.

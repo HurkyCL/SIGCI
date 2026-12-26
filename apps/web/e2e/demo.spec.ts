@@ -187,7 +187,30 @@ test('sacar antes a un bombero no deja registros imposibles en la bitácora', as
   await page.getByLabel('Avance de la simulación').fill('180');
   await pestana(page, 'Bitácora').click();
   await expect(page.getByRole('heading', { name: 'Bitácora' })).toBeVisible();
-  await expect(page.getByText(/no se pudo aplicar|no se pudieron aplicar/)).toHaveCount(0);
+  await expect(page.getByText(/registros? por revisar/)).toHaveCount(0);
+});
+
+test('dos salidas del mismo bombero quedan a la vista como registro por revisar', async ({
+  page,
+}) => {
+  const registrarSalida = async () => {
+    await page.getByRole('button', { name: 'Salida', exact: true }).first().click();
+    await page.getByPlaceholder('bar').fill('150');
+    await page.getByRole('button', { name: 'Registrar salida' }).click();
+  };
+  // Dos tablets registran la misma salida: aquí, una a las 60 y otra a los 59 minutos.
+  await abrirDemoEn(page, 60);
+  await pestana(page, 'Control de ERA').click();
+  await registrarSalida();
+  await page.getByLabel('Avance de la simulación').fill('59');
+  await registrarSalida();
+  await page.getByLabel('Avance de la simulación').fill('61');
+
+  await expect(pestana(page, 'Bitácora')).toContainText('1 por revisar');
+  await pestana(page, 'Bitácora').click();
+  const avisos = page.getByRole('region', { name: '1 registro por revisar' });
+  await expect(avisos).toContainText('Salida con ERA');
+  await expect(avisos).toContainText(/ya tenía registrada su salida a las \d{2}:\d{2}/);
 });
 
 test('el tablero se puede usar en un celular @celular', async ({ page }) => {
