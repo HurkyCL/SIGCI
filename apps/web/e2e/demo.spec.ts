@@ -28,6 +28,51 @@ test('la emergencia del minuto 58 aparece primero en las alertas', async ({ page
   await expect(alertas(page).getByRole('listitem').first()).toContainText('EMERGENCIA');
 });
 
+test('la hora de las alertas se lee con contraste AA, también con el mouse encima', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 58.5);
+  const critica = alertas(page).getByRole('listitem').first().getByRole('button');
+  await expect(critica).toContainText('EMERGENCIA');
+
+  // Contraste WCAG de cada «hace X min» contra el primer fondo opaco que tiene detrás.
+  const contrastes = () =>
+    alertas(page)
+      .getByText(/^(hace \d|recién)/)
+      .evaluateAll((textos) => {
+        const lienzo = document.createElement('canvas').getContext('2d')!;
+        const rgba = (color: string) => {
+          lienzo.clearRect(0, 0, 1, 1);
+          lienzo.fillStyle = color;
+          lienzo.fillRect(0, 0, 1, 1);
+          return [...lienzo.getImageData(0, 0, 1, 1).data];
+        };
+        const luminancia = (color: string) => {
+          const [r, g, b] = rgba(color).map((v) => {
+            const c = v / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        return textos.map((texto) => {
+          let detras: Element | null = texto;
+          while (detras && rgba(getComputedStyle(detras).backgroundColor)[3] !== 255) {
+            detras = detras.parentElement;
+          }
+          const fondo = detras ? getComputedStyle(detras).backgroundColor : 'white';
+          const [claro, oscuro] = [getComputedStyle(texto).color, fondo]
+            .map(luminancia)
+            .sort((a, b) => b - a);
+          return (claro! + 0.05) / (oscuro! + 0.05);
+        });
+      });
+
+  expect((await contrastes()).length).toBeGreaterThan(0);
+  expect(Math.min(...(await contrastes()))).toBeGreaterThanOrEqual(4.5);
+  await critica.hover();
+  expect(Math.min(...(await contrastes()))).toBeGreaterThanOrEqual(4.5);
+});
+
 test('el control de ERA registra un ingreso y queda en la bitácora', async ({ page }) => {
   await abrirDemoEn(page, 30);
   await pestana(page, 'Control de ERA').click();
