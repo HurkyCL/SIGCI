@@ -76,6 +76,9 @@ Decisiones principales:
   tiempo real entre tablets. [ADR 0003](docs/adr/0003-postgres-postgis-supabase.md)
 - **Mapa táctico en SVG, en metros.** Funciona sin conexión, se imprime en el informe y se usa con
   teclado; queda listo para ponerle debajo un mapa real. [ADR 0004](docs/adr/0004-mapa-tactico-en-svg.md)
+- **Una sola fuente de reglas.** El núcleo decide y la base copia solo lo que necesita; una prueba de
+  contrato pasa la misma bitácora por TypeScript y por SQL y exige el mismo resultado.
+  [ADR 0005](docs/adr/0005-una-sola-fuente-de-reglas.md)
 
 El detalle del modelo de aire, con fórmulas y ejemplos, está en
 [docs/calculo-de-aire.md](docs/calculo-de-aire.md).
@@ -87,12 +90,13 @@ Requisitos: Node 22 y pnpm 10.
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3000 y la demo en /demo
-pnpm test         # pruebas del dominio y del simulador
+pnpm test         # pruebas del dominio, del simulador y de la base de datos (sin instalar Postgres)
 pnpm typecheck
 pnpm build && pnpm --filter @sigci/web e2e   # pruebas de punta a punta con Playwright
 ```
 
-Pruebas del esquema de base de datos (requiere Docker):
+El esquema también se puede probar en un Postgres completo, como en la integración continua (requiere
+Docker):
 
 ```bash
 docker run -d --name sigci-db -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgis/postgis:16-3.4

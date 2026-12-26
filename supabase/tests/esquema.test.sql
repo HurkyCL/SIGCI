@@ -170,6 +170,10 @@ end;
 $$;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 insert into eventos (id, incidente_id, tipo, en, autor, datos, registrado_por) values (
+  'ev-rls-llego', 'inc-activo', 'UNIDAD_LLEGO', now(), 'recursos',
+  '{"unidadId":"u-b1","dotacion":[]}', '00000000-0000-0000-0000-00000000000d'
+);
+insert into eventos (id, incidente_id, tipo, en, autor, datos, registrado_por) values (
   'ev-rls-ubicar', 'inc-activo', 'UNIDAD_UBICADA', now(), 'recursos',
   '{"unidadId":"u-b1","ubicacion":{"lat":-36.82,"lng":-73.044},"grifoId":"g-01"}',
   '00000000-0000-0000-0000-00000000000d'
@@ -181,6 +185,20 @@ begin
 end;
 $$;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+
+-- 6b3. Nadie cambia el mapa sin registrar un evento, ni siquiera recalculándolo a mano
+do $$
+begin
+  begin
+    perform recalcular_unidad_en_mapa('inc-activo', 'u-b1');
+    assert false, 'un usuario no puede recalcular el mapa por su cuenta';
+  exception when insufficient_privilege then null;
+  end;
+  update unidades_en_mapa set grifo_id = null where incidente_id = 'inc-activo';
+  assert (select grifo_id from unidades_en_mapa where incidente_id = 'inc-activo' and unidad_id = 'u-b1') = 'g-01',
+    'un usuario no puede soltar un grifo escribiendo en la tabla';
+end;
+$$;
 
 -- 6c. Nadie registra eventos a nombre de otro usuario
 do $$
