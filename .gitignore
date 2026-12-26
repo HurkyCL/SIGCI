@@ -12,3 +12,8 @@ coverage/
 supabase/.temp/
 playwright-report/
 test-results/
+
+# Contexto local para Claude Code: vive solo en el computador de cada uno
+CLAUDE.md
+CLAUDE_SIGCI.md
+CLAUDE.local.md
