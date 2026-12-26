@@ -16,9 +16,11 @@
     "@sigci/core": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "vitest": "^5.1.2",
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-postgis": "0.3.4",
+    "@types/node": "^22.0.0",
     "tsx": "^4.20.0",
-    "@types/node": "^22.0.0"
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
   }
 }

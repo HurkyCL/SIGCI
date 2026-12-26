@@ -82,11 +82,11 @@ const lineas: string[] = [
     `, ${instante(incidente.en)});`,
   '',
   `-- Bitácora del incidente de demostración (${demo.eventos.length} eventos)`,
-  'insert into eventos (id, incidente_id, tipo, en, autor, datos) values',
+  'insert into eventos (id, incidente_id, tipo, version, en, autor, datos) values',
   demo.eventos
     .map(
       (e) =>
-        `  (${texto(e.id)}, ${texto(inc.id)}, ${texto(e.tipo)}, ${instante(e.en)}, ${texto(e.autor)}, ${texto(
+        `  (${texto(e.id)}, ${texto(inc.id)}, ${texto(e.tipo)}, ${e.version}, ${instante(e.en)}, ${texto(e.autor)}, ${texto(
           JSON.stringify(e.datos),
         )}::jsonb)`,
     )

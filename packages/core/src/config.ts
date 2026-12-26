@@ -21,8 +21,13 @@ export interface ConfigOperativa {
   margenExcedidoMin: number;
   /** Minutos de anticipación para avisar que un equipo se acerca a su hora de salida. */
   minutosAvisoRetorno: number;
-  /** Cilindros consecutivos antes de exigir descanso (rehabilitación). */
-  cilindrosAntesDeDescanso: number;
+  /**
+   * Minutos nominales de cilindro que se pueden usar antes de requerir descanso (rehabilitación).
+   * 45 = uno de 45 o de 60, o dos de 30, como NFPA 1584. Ver descanso.ts.
+   */
+  minutosCilindroAntesDeDescanso: number;
+  /** Duración mínima de un descanso para que cuente. */
+  minutosDescanso: number;
   /** Horas continuas en escena antes de sugerir relevo. */
   horasAvisoRelevo: number;
   /** Minutos de anticipación para avisar el término del periodo operacional. */
@@ -35,7 +40,8 @@ export const CONFIG_POR_DEFECTO: ConfigOperativa = {
   intervaloReporteMin: 10,
   margenExcedidoMin: 3,
   minutosAvisoRetorno: 3,
-  cilindrosAntesDeDescanso: 2,
+  minutosCilindroAntesDeDescanso: 45,
+  minutosDescanso: 20,
   horasAvisoRelevo: 4,
   minutosAvisoFinPeriodo: 15,
 };

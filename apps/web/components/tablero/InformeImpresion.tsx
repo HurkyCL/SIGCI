@@ -11,6 +11,7 @@ import {
 import { MAPA_BASE_DEMO } from '@sigci/simulador';
 import { MapaTactico } from '@/components/mapa/MapaTactico';
 import type { Simulacion } from '@/lib/useSimulacion';
+import { ETIQUETA_AUTOR } from './autores';
 
 /** Informe que solo aparece al imprimir (o guardar como PDF) desde la bitácora. */
 export function InformeImpresion({ sim }: { sim: Simulacion }) {
@@ -100,6 +101,21 @@ export function InformeImpresion({ sim }: { sim: Simulacion }) {
           ))}
         </tbody>
       </table>
+      {estado.avisos.length > 0 ? (
+        <>
+          <h2 className="rotulo mt-4 text-[14pt] font-semibold">Registros por revisar</h2>
+          <p className="mb-2">
+            No calzan con los demás o llegaron con datos dañados: no se aplicaron, o solo en parte.
+          </p>
+          <ul>
+            {estado.avisos.map((a, i) => (
+              <li key={`${a.eventoId}-${i}`}>
+                {formatearHora(a.en)} {a.registro} ({ETIQUETA_AUTOR[a.autor]}): {a.motivo}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <p className="mt-4 text-[9pt]">Generado por SIGCI con datos ficticios de demostración.</p>
     </section>
   );

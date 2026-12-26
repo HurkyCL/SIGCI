@@ -4,8 +4,11 @@ import {
   ETIQUETA_ZONA,
   buscarUnidad,
   buscarVoluntario,
+  evaluarDescanso,
   personalEnEscena,
+  situacionPersonal,
   unidadesEnEscena,
+  type SituacionPersonal,
   type ZonaSector,
 } from '@sigci/core';
 import { Coffee, Thermometer, Truck } from 'lucide-react';
@@ -32,14 +35,14 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
   const unidades = unidadesEnEscena(estado);
   const personal = personalEnEscena(estado);
 
-  const disponiblesERA = personal.filter((p) => {
-    const v = buscarVoluntario(estado.catalogo, p.voluntarioId);
-    return (
-      p.estado === 'en_espera' &&
-      v?.certificaciones.includes('ERA') &&
-      p.cilindrosDesdeDescanso < config.cilindrosAntesDeDescanso
-    );
-  }).length;
+  // Quienes pueden entrar con ERA sin descanso pendiente: los que esperan y los que trabajan con su carro.
+  const paraERA = personal.filter(
+    (p) =>
+      buscarVoluntario(estado.catalogo, p.voluntarioId)?.certificaciones.includes('ERA') &&
+      !evaluarDescanso(p, ahora, config).requiereDescanso,
+  );
+  const cuantos = (situacion: SituacionPersonal) =>
+    paraERA.filter((p) => situacionPersonal(estado, p) === situacion).length;
 
   const sectores = [...estado.sectores].sort((a, b) => ORDEN_ZONA[a.zona] - ORDEN_ZONA[b.zona]);
   const enReserva = unidades.filter(
@@ -56,8 +59,8 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
         />
         <Cifra
           etiqueta="Disponibles para ERA"
-          valor={disponiblesERA}
-          detalle="En espera, sin descanso pendiente"
+          valor={cuantos('en_espera')}
+          detalle={`En espera; ${cuantos('con_su_unidad')} más con su unidad`}
         />
         <Cifra
           etiqueta="Personal en escena"

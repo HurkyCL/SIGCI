@@ -13,7 +13,8 @@
   --color-tarjeta: #ffffff;
   --color-tinta: #1b2836;
   --color-tinta-2: #556270;
-  --color-tinta-3: #7c8792;
+  /* Texto secundario chico: 4,5:1 o más sobre todos los fondos, incluida una alerta crítica. */
+  --color-tinta-3: #5e6975;
   --color-linea: #d3dae0;
   --color-linea-suave: #e4e9ed;
   --color-marcador: #1f4e8c;

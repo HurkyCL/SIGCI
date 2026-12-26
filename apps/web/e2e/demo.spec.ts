@@ -28,6 +28,98 @@ test('la emergencia del minuto 58 aparece primero en las alertas', async ({ page
   await expect(alertas(page).getByRole('listitem').first()).toContainText('EMERGENCIA');
 });
 
+test('la hora de las alertas se lee con contraste AA, también con el mouse encima', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 58.5);
+  const critica = alertas(page).getByRole('listitem').first().getByRole('button');
+  await expect(critica).toContainText('EMERGENCIA');
+
+  // Contraste WCAG de cada «hace X min» contra el primer fondo opaco que tiene detrás.
+  const contrastes = () =>
+    alertas(page)
+      .getByText(/^(hace \d|recién)/)
+      .evaluateAll((textos) => {
+        const lienzo = document.createElement('canvas').getContext('2d')!;
+        const rgba = (color: string) => {
+          lienzo.clearRect(0, 0, 1, 1);
+          lienzo.fillStyle = color;
+          lienzo.fillRect(0, 0, 1, 1);
+          return [...lienzo.getImageData(0, 0, 1, 1).data];
+        };
+        const luminancia = (color: string) => {
+          const [r, g, b] = rgba(color).map((v) => {
+            const c = v / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        return textos.map((texto) => {
+          let detras: Element | null = texto;
+          while (detras && rgba(getComputedStyle(detras).backgroundColor)[3] !== 255) {
+            detras = detras.parentElement;
+          }
+          const fondo = detras ? getComputedStyle(detras).backgroundColor : 'white';
+          const [claro, oscuro] = [getComputedStyle(texto).color, fondo]
+            .map(luminancia)
+            .sort((a, b) => b - a);
+          return (claro! + 0.05) / (oscuro! + 0.05);
+        });
+      });
+
+  expect((await contrastes()).length).toBeGreaterThan(0);
+  expect(Math.min(...(await contrastes()))).toBeGreaterThanOrEqual(4.5);
+  await critica.hover();
+  expect(Math.min(...(await contrastes()))).toBeGreaterThanOrEqual(4.5);
+});
+
+test('si una vista falla, las alertas y las demás vistas siguen funcionando', async ({ page }) => {
+  await abrirDemoEn(page, 58.5);
+  // El mapa mide su espacio con ResizeObserver: se rompe a propósito para que falle solo esa vista.
+  await page.evaluate(() => {
+    const ventana = window as unknown as { original: unknown; ResizeObserver: unknown };
+    ventana.original = ventana.ResizeObserver;
+    ventana.ResizeObserver = class {
+      constructor() {
+        throw new Error('Falla simulada del mapa');
+      }
+    };
+  });
+  await pestana(page, 'Mapa').click();
+  const aviso = page.getByRole('tabpanel').getByRole('alert');
+  await expect(aviso).toContainText('La vista Mapa no se pudo mostrar');
+  await expect(alertas(page).getByRole('listitem').first()).toContainText('EMERGENCIA');
+
+  await pestana(page, 'Control de ERA').click();
+  await expect(aviso).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Registrar ingreso' })).toBeVisible();
+
+  // Resuelta la causa, «Reintentar» recupera la vista sin recargar la página.
+  await pestana(page, 'Mapa').click();
+  await expect(aviso).toBeVisible();
+  await page.evaluate(() => {
+    const ventana = window as unknown as { original: unknown; ResizeObserver: unknown };
+    ventana.ResizeObserver = ventana.original;
+  });
+  await aviso.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(aviso).toHaveCount(0);
+  await expect(page.locator('[data-sel="unidad:u-b1"]')).toBeVisible();
+});
+
+test('una falla general muestra un aviso en vez de una pantalla en blanco', async ({ page }) => {
+  // Sin formato de horas no se puede calcular ni una alerta: falla el tablero completo.
+  await page.addInitScript(() => {
+    Intl.DateTimeFormat = class {
+      constructor() {
+        throw new Error('Falla simulada del cálculo');
+      }
+    } as unknown as typeof Intl.DateTimeFormat;
+  });
+  await page.goto('/demo');
+  await expect(page.getByRole('heading', { name: 'Esta página no se pudo mostrar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+});
+
 test('el control de ERA registra un ingreso y queda en la bitácora', async ({ page }) => {
   await abrirDemoEn(page, 30);
   await pestana(page, 'Control de ERA').click();
@@ -95,7 +187,87 @@ test('sacar antes a un bombero no deja registros imposibles en la bitácora', as
   await page.getByLabel('Avance de la simulación').fill('180');
   await pestana(page, 'Bitácora').click();
   await expect(page.getByRole('heading', { name: 'Bitácora' })).toBeVisible();
-  await expect(page.getByText(/no se pudo aplicar|no se pudieron aplicar/)).toHaveCount(0);
+  await expect(page.getByText(/registros? por revisar/)).toHaveCount(0);
+});
+
+test('la dotación de un carro pasa a «Con su unidad» cuando el carro trabaja', async ({ page }) => {
+  await abrirDemoEn(page, 45);
+  await pestana(page, 'Recursos').click();
+  const personas = page.getByRole('table').nth(1).getByRole('row');
+  const filtro = (nombre: string) => page.getByRole('radio', { name: nombre, exact: true }).click();
+
+  // El H-1 trabaja en la exposición oriente: su dotación no está en el Área de Espera.
+  await filtro('Con su unidad');
+  const delH1 = personas.filter({ hasText: 'H-1' });
+  const cuantos = await delH1.count();
+  expect(cuantos).toBeGreaterThan(0);
+  await filtro('En espera');
+  await expect(delH1).toHaveCount(0);
+
+  // Al dejar el carro en espera, su gente queda disponible sin registrar a cada persona.
+  await page.getByLabel('Estado de H-1').selectOption({ label: 'En espera' });
+  await expect(delH1).toHaveCount(cuantos);
+});
+
+test('quien vuelve antes de completar el descanso queda avisado, pero puede entrar', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 101.5);
+  const aviso = alertas(page).getByRole('listitem').filter({ hasText: 'requieren descanso' });
+  await expect(aviso).toContainText('que volvió tras descansar 14 min de 20');
+
+  await pestana(page, 'Recursos').click();
+  const apurado = page.getByRole('row').filter({ hasText: 'Descansó 14 min de 20' });
+  await expect(apurado).toHaveCount(1);
+  await expect(page.getByText(/^Le faltan \d+ min de descanso$/).first()).toBeVisible();
+
+  await pestana(page, 'Control de ERA').click();
+  const formulario = page.locator('form').filter({ hasText: 'Registrar ingreso' });
+  const integrante = formulario.getByLabel('Integrante 1', { exact: true });
+  await expect(formulario.getByRole('status')).toHaveCount(0);
+  const opcion = integrante.locator('option', { hasText: 'debe descansar' }).first();
+  await integrante.selectOption((await opcion.getAttribute('value'))!);
+  await expect(formulario.getByRole('status')).toContainText('descansar 20 min');
+
+  // Avisa, no bloquea: decide el CI.
+  await formulario.getByRole('button', { name: 'Registrar ingreso' }).click();
+  await expect(page.getByRole('heading', { name: 'Equipos dentro (4)' })).toBeVisible();
+});
+
+test('dos salidas del mismo bombero quedan a la vista como registro por revisar', async ({
+  page,
+}) => {
+  const registrarSalida = async () => {
+    await page.getByRole('button', { name: 'Salida', exact: true }).first().click();
+    await page.getByPlaceholder('bar').fill('150');
+    await page.getByRole('button', { name: 'Registrar salida' }).click();
+  };
+  // Dos tablets registran la misma salida: aquí, una a las 60 y otra a los 59 minutos.
+  await abrirDemoEn(page, 60);
+  await pestana(page, 'Control de ERA').click();
+  await registrarSalida();
+  await page.getByLabel('Avance de la simulación').fill('59');
+  await registrarSalida();
+  await page.getByLabel('Avance de la simulación').fill('61');
+
+  await expect(pestana(page, 'Bitácora')).toContainText('1 por revisar');
+  await pestana(page, 'Bitácora').click();
+  const avisos = page.getByRole('region', { name: '1 registro por revisar' });
+  await expect(avisos).toContainText('Salida con ERA');
+  await expect(avisos).toContainText(/ya tenía registrada su salida a las \d{2}:\d{2}/);
+});
+
+test('ninguna vista obliga a desplazarse hacia el lado en un celular @celular', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 61);
+  for (const vista of await page.getByRole('tab').all()) {
+    await vista.click();
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sobra, await vista.innerText()).toBe(0);
+  }
 });
 
 test('el tablero se puede usar en un celular @celular', async ({ page }) => {

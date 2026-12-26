@@ -2,6 +2,39 @@
 
 Cada versión cierra un sprint.
 
+## Próxima versión: sprint de mejoras
+
+Reglas más cercanas al terreno y una base más firme antes de conectar la base de datos.
+
+### Qué trae
+
+- **Descanso según el cilindro**: SIGCI lo pide después de un cilindro de 45 o de 60 minutos, o de
+  dos de 30, y cuenta como cumplido a los 20 minutos. Si alguien vuelve antes, lo avisa y no bloquea
+  el ingreso: decide el CI. Recursos muestra cuánto le falta a cada persona.
+- **«Con su unidad»**: el personal de un carro que está trabajando deja de contarse como disponible.
+  «En espera» queda para quienes están en el Área de Espera.
+- **Registros por revisar**: la Bitácora y el informe impreso muestran los registros que no calzan,
+  como una segunda salida de la misma persona, y dicen por qué.
+- **Si una vista falla**, las alertas y las demás vistas siguen funcionando.
+- **Demo** con tres carros de relevo (B-10, Q-2 y RX-7) y una persona que vuelve de su descanso antes
+  de tiempo en el minuto 101 (855 eventos).
+
+### Correcciones
+
+- La hora de las alertas cumple el contraste mínimo AA.
+- Control de ERA y Bitácora caben en el ancho de un celular.
+
+### Calidad
+
+- El tablero y la base de datos siguen las mismas reglas, y una prueba compara ambos cálculos evento
+  por evento. [ADR 0005](docs/adr/0005-una-sola-fuente-de-reglas.md).
+- Cada evento lleva la versión de su formato y los antiguos se traducen al leerlos.
+  [ADR 0006](docs/adr/0006-version-en-los-eventos.md).
+- Los datos de cada evento se validan en el núcleo y en la base de datos.
+  [ADR 0007](docs/adr/0007-validar-al-leer.md).
+- 116 pruebas del núcleo, 69 del simulador y de la base de datos, y 29 de punta a punta. Las ramas
+  probadas suben de 63 % a 98 % en las alertas y de 65 % a 98 % en el estado.
+
 ## v0.2.0 (2026-12-20): el mapa táctico
 
 El CI ve la escena en planta: dónde está cada carro, de qué grifo saca agua, cómo se reparten los
