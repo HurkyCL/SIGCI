@@ -328,7 +328,7 @@ export function VistaControlERA({ sim, foco }: { sim: Simulacion; foco?: string 
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <Seccion
           titulo={`Equipos dentro (${equipos.length})`}
           descripcion={

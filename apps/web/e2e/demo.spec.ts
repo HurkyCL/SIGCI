@@ -232,6 +232,19 @@ test('dos salidas del mismo bombero quedan a la vista como registro por revisar'
   await expect(avisos).toContainText(/ya tenía registrada su salida a las \d{2}:\d{2}/);
 });
 
+test('ninguna vista obliga a desplazarse hacia el lado en un celular @celular', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 61);
+  for (const vista of await page.getByRole('tab').all()) {
+    await vista.click();
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sobra, await vista.innerText()).toBe(0);
+  }
+});
+
 test('el tablero se puede usar en un celular @celular', async ({ page }) => {
   await abrirDemoEn(page, 58.5);
   await expect(
