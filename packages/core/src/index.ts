@@ -5,6 +5,7 @@ export * from './catalogos';
 export * from './tiempo';
 export * from './era';
 export * from './eventos';
+export * from './versiones';
 export * from './estado';
 export * from './alertas';
 export * from './resumen';

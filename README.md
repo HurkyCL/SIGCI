@@ -79,6 +79,8 @@ Decisiones principales:
 - **Una sola fuente de reglas.** El núcleo decide y la base copia solo lo que necesita; una prueba de
   contrato pasa la misma bitácora por TypeScript y por SQL y exige el mismo resultado.
   [ADR 0005](docs/adr/0005-una-sola-fuente-de-reglas.md)
+- **Cada evento lleva la versión de su formato.** Los antiguos se traducen al leerlos y la bitácora
+  queda como se escribió. [ADR 0006](docs/adr/0006-version-en-los-eventos.md)
 
 El detalle del modelo de aire, con fórmulas y ejemplos, está en
 [docs/calculo-de-aire.md](docs/calculo-de-aire.md).

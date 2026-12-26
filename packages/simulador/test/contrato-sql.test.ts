@@ -1,10 +1,12 @@
 import type { PGlite, Transaction } from '@electric-sql/pglite';
 import {
+  VERSION_FORMATO,
   estadoDeGrifo,
   evento,
   proyectar,
   type EstadoIncidente,
   type Evento,
+  type EventoGuardado,
   type Sector,
 } from '@sigci/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -107,7 +109,7 @@ beforeAll(async () => {
 afterAll(() => db?.close());
 
 /** Envía las tandas a la base, en ese orden de llegada, y compara. Al final deshace todo. */
-async function comparar(tandas: readonly (readonly Evento[])[]): Promise<void> {
+async function comparar(tandas: readonly (readonly EventoGuardado[])[]): Promise<void> {
   const nucleo = segunNucleo(proyectar(tandas.flat(), demo.catalogo));
   let base: Foto | undefined;
   await db.transaction(async (tx) => {
@@ -119,7 +121,7 @@ async function comparar(tandas: readonly (readonly Evento[])[]): Promise<void> {
 }
 
 /** Cada evento llega por separado. */
-const deAUno = (eventos: readonly Evento[]) => eventos.map((e) => [e]);
+const deAUno = (eventos: readonly EventoGuardado[]) => eventos.map((e) => [e]);
 
 describe('contrato: la base calcula lo mismo que el núcleo', () => {
   it.each([10, 23, 58.5, 71, 125, 241, 360])('con la demo hasta el minuto %s', async (minuto) => {
@@ -143,6 +145,34 @@ describe('contrato: la base calcula lo mismo que el núcleo', () => {
     },
     20_000,
   );
+
+  it('con la demo escrita en el formato de la v0.1, anterior a los nombres del SCI', async () => {
+    const antes: Record<string, string> = {
+      '"estado":"en_espera"': '"estado":"en_concentracion"',
+      '"tipo":"puesto_comando"': '"tipo":"puesto_mando"',
+      '"tipo":"area_espera"': '"tipo":"concentracion"',
+    };
+    let cambiados = 0;
+    const antiguos = demo.eventos.map(({ version: _version, ...e }): EventoGuardado => {
+      let datos = JSON.stringify(e.datos);
+      for (const [nuevo, viejo] of Object.entries(antes)) datos = datos.replace(nuevo, viejo);
+      if (datos !== JSON.stringify(e.datos)) cambiados += 1;
+      return { ...e, datos: JSON.parse(datos) as unknown };
+    });
+    expect(cambiados).toBeGreaterThan(50);
+    expect(segunNucleo(proyectar(antiguos, demo.catalogo))).toEqual(
+      segunNucleo(proyectar(demo.eventos, demo.catalogo)),
+    );
+    await comparar([antiguos]);
+  });
+
+  it('la versión vigente de cada tipo es la misma en la base', async () => {
+    const { rows } = await db.query<{ tipo: string; version: number }>(
+      'select tipo, version_formato(tipo) as version from unnest($1::text[]) as tipo',
+      [Object.keys(VERSION_FORMATO)],
+    );
+    expect(Object.fromEntries(rows.map((r) => [r.tipo, r.version]))).toEqual(VERSION_FORMATO);
+  });
 
   const inicio = demo.eventos[0]!;
   const llega = (m: number) =>
@@ -173,7 +203,7 @@ describe('contrato: la base calcula lo mismo que el núcleo', () => {
   };
   const { geometria: _area, ...sinArea } = sector;
 
-  it.each<[string, Evento[]]>([
+  it.each<[string, EventoGuardado[]]>([
     [
       'un cambio de fase que llega atrasado no pisa al más nuevo',
       [
@@ -210,6 +240,15 @@ describe('contrato: la base calcula lo mismo que el núcleo', () => {
     [
       'una segunda llegada sin haberse ido no borra la ubicación',
       [llega(5), ubica(6, -36.82, 'g-01'), llega(7)],
+    ],
+    [
+      'un evento de una app más nueva se guarda sin aplicarse',
+      [
+        evento('FASE_CAMBIADA', min(60), 'comandante', { fase: 'controlado' }),
+        { ...evento('FASE_CAMBIADA', min(61), 'comandante', { fase: 'extinguido' }), version: 99 },
+        llega(62),
+        { ...ubica(63, -36.82), version: 99 },
+      ],
     ],
     [
       'un grifo que no existe no impide guardar el evento',

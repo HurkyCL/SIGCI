@@ -20,6 +20,7 @@ import type {
   Voluntario,
 } from './tipos';
 import { minutosEntre } from './tiempo';
+import { leerEvento, type EventoGuardado } from './versiones';
 
 export interface EstadoIncidente {
   catalogo: Catalogo;
@@ -34,7 +35,7 @@ export interface EstadoIncidente {
   /** Último estado informado de cada grifo durante el incidente. */
   grifos: ReporteGrifo[];
   puntos: PuntoMapa[];
-  /** Eventos aplicados, en orden cronológico. */
+  /** Eventos leídos, en orden cronológico y en el formato vigente. */
   eventos: Evento[];
   /** Eventos que no se pudieron aplicar del todo (datos faltantes o duplicados). */
   inconsistencias: string[];
@@ -58,7 +59,7 @@ export function estadoInicial(catalogo: Catalogo): EstadoIncidente {
 }
 
 /** Ordena por instante y, en caso de empate, conserva el orden original. */
-export function ordenarEventos(eventos: readonly Evento[]): Evento[] {
+export function ordenarEventos<T extends { en: Instante }>(eventos: readonly T[]): T[] {
   return eventos
     .map((e, i) => ({ e, i }))
     .sort((a, b) => a.e.en - b.e.en || a.i - b.i)
@@ -66,18 +67,21 @@ export function ordenarEventos(eventos: readonly Evento[]): Evento[] {
 }
 
 /**
- * Reconstruye el estado del incidente aplicando los eventos en orden.
+ * Reconstruye el estado del incidente aplicando los eventos en orden. Acepta eventos de cualquier
+ * versión de SIGCI: los antiguos se traducen al leerlos.
  * Si se indica `hasta`, solo se aplican los eventos ocurridos hasta ese instante.
  */
 export function proyectar(
-  eventos: readonly Evento[],
+  eventos: readonly EventoGuardado[],
   catalogo: Catalogo,
   hasta?: Instante,
 ): EstadoIncidente {
   const estado = estadoInicial(catalogo);
-  for (const e of ordenarEventos(eventos)) {
-    if (hasta !== undefined && e.en > hasta) break;
-    aplicar(estado, e);
+  for (const guardado of ordenarEventos(eventos)) {
+    if (hasta !== undefined && guardado.en > hasta) break;
+    const lectura = leerEvento(guardado);
+    if ('evento' in lectura) aplicar(estado, lectura.evento);
+    else estado.inconsistencias.push(`[${guardado.tipo} ${guardado.id}] ${lectura.problema}`);
   }
   return estado;
 }

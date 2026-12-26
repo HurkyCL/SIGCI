@@ -12,7 +12,7 @@ afterAll(() => db?.close());
 describe('esquema de la base de datos', () => {
   it('el seed está al día con la demo', async () => {
     const { rows } = await db.query<{ evento: unknown }>(
-      `select jsonb_build_object('id', id, 'tipo', tipo, 'en', extract(epoch from en) * 1000,
+      `select jsonb_build_object('id', id, 'tipo', tipo, 'version', version, 'en', extract(epoch from en) * 1000,
                                  'autor', autor, 'datos', datos) as evento
          from eventos where incidente_id = 'inc-demo' order by secuencia`,
     );

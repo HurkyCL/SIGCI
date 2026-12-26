@@ -1,6 +1,6 @@
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { postgis } from '@electric-sql/pglite-postgis';
-import type { Evento } from '@sigci/core';
+import type { EventoGuardado } from '@sigci/core';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -36,11 +36,11 @@ type Conexion = PGlite | Transaction;
 export async function insertarEventos(
   db: Conexion,
   incidenteId: string,
-  eventos: readonly Evento[],
+  eventos: readonly EventoGuardado[],
 ): Promise<void> {
   await db.query(
-    `insert into eventos (id, incidente_id, tipo, en, autor, datos)
-     select e ->> 'id', $1, e ->> 'tipo', to_timestamp((e ->> 'en')::numeric / 1000),
+    `insert into eventos (id, incidente_id, tipo, version, en, autor, datos)
+     select e ->> 'id', $1, e ->> 'tipo', coalesce((e ->> 'version')::integer, 1), to_timestamp((e ->> 'en')::numeric / 1000),
             (e ->> 'autor')::rol_usuario, e -> 'datos'
        from jsonb_array_elements($2::jsonb) with ordinality as t (e, orden)
       order by orden`,
