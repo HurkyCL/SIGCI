@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSimulacion } from '@/lib/useSimulacion';
 import { cx } from '@/components/ui/estado';
+import { LimiteDeError } from '@/components/ui/LimiteDeError';
 import { BarraDemo } from './BarraDemo';
 import { Bienvenida } from './Bienvenida';
 import { Encabezado } from './Encabezado';
@@ -149,11 +150,24 @@ export function TableroDemo() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <BarraDemo sim={sim} />
-      <Encabezado sim={sim} />
+      <LimiteDeError nombre="La barra de la demo" consejo="El tablero sigue funcionando.">
+        <BarraDemo sim={sim} />
+      </LimiteDeError>
+      <LimiteDeError
+        nombre="El encabezado"
+        consejo="Las alertas y las vistas siguen funcionando. Revisa quién está a cargo en Mando."
+      >
+        <Encabezado sim={sim} />
+      </LimiteDeError>
       <div className="grid flex-1 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] print:block">
         <div className="lg:sticky lg:top-0 lg:h-dvh lg:min-h-0 print:hidden">
-          <PanelAlertas alertas={sim.alertas} ahora={sim.ahora} alElegir={elegirAlerta} />
+          <LimiteDeError
+            nombre="El panel de alertas"
+            consejo="No confíes en que verás una alerta nueva: vigila a los equipos en Control de ERA."
+            className="m-4"
+          >
+            <PanelAlertas alertas={sim.alertas} ahora={sim.ahora} alElegir={elegirAlerta} />
+          </LimiteDeError>
         </div>
         <main className="min-w-0 px-4 py-5 lg:px-6 print:hidden">
           <div
@@ -198,17 +212,31 @@ export function TableroDemo() {
           </p>
 
           <div role="tabpanel" id={`panel-${vista}`} aria-labelledby={`pestana-${vista}`}>
-            {vista === 'tablero' ? <VistaTablero sim={sim} foco={foco} /> : null}
-            {vista === 'mapa' ? <VistaMapa sim={sim} foco={focoMapa} /> : null}
-            {vista === 'mando' ? <VistaMando sim={sim} /> : null}
-            {vista === 'era' ? <VistaControlERA sim={sim} foco={foco} /> : null}
-            {vista === 'recursos' ? <VistaRecursos sim={sim} /> : null}
-            {vista === 'factores' ? <VistaFactores sim={sim} /> : null}
-            {vista === 'bitacora' ? <VistaBitacora sim={sim} /> : null}
+            {/* La clave descarta el aviso al cambiar de vista: cada una falla por separado. */}
+            <LimiteDeError
+              key={vista}
+              nombre={`La vista ${pestanas.find((p) => p.id === vista)!.etiqueta}`}
+              consejo="Las alertas y las demás vistas siguen funcionando."
+            >
+              {vista === 'tablero' ? <VistaTablero sim={sim} foco={foco} /> : null}
+              {vista === 'mapa' ? <VistaMapa sim={sim} foco={focoMapa} /> : null}
+              {vista === 'mando' ? <VistaMando sim={sim} /> : null}
+              {vista === 'era' ? <VistaControlERA sim={sim} foco={foco} /> : null}
+              {vista === 'recursos' ? <VistaRecursos sim={sim} /> : null}
+              {vista === 'factores' ? <VistaFactores sim={sim} /> : null}
+              {vista === 'bitacora' ? <VistaBitacora sim={sim} /> : null}
+            </LimiteDeError>
           </div>
         </main>
       </div>
-      <InformeImpresion sim={sim} />
+      {/* El informe dibuja el mapa aunque esté oculto: aislado, si falla no arrastra al tablero. */}
+      <LimiteDeError
+        nombre="El informe"
+        consejo="La bitácora completa sigue en la vista Bitácora."
+        className="hidden print:flex"
+      >
+        <InformeImpresion sim={sim} />
+      </LimiteDeError>
       {bienvenida ? <Bienvenida alCerrar={cerrarBienvenida} /> : null}
     </div>
   );

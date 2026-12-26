@@ -54,6 +54,10 @@ Momentos para recorrer, cada uno abre la demo en ese minuto:
    enlace a su sección de este manual.
 6. **Contenido de la vista.**
 
+Si una parte de la pantalla falla, SIGCI muestra un aviso en su lugar y el resto sigue funcionando:
+por ejemplo, si no se puede dibujar el mapa, las alertas y el control de ERA siguen a la vista. Toca
+**Reintentar** para volver a mostrarla.
+
 Los colores siempre van acompañados de un ícono y un texto:
 
 | Color    | Significa                                                   |

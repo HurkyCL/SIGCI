@@ -73,6 +73,53 @@ test('la hora de las alertas se lee con contraste AA, también con el mouse enci
   expect(Math.min(...(await contrastes()))).toBeGreaterThanOrEqual(4.5);
 });
 
+test('si una vista falla, las alertas y las demás vistas siguen funcionando', async ({ page }) => {
+  await abrirDemoEn(page, 58.5);
+  // El mapa mide su espacio con ResizeObserver: se rompe a propósito para que falle solo esa vista.
+  await page.evaluate(() => {
+    const ventana = window as unknown as { original: unknown; ResizeObserver: unknown };
+    ventana.original = ventana.ResizeObserver;
+    ventana.ResizeObserver = class {
+      constructor() {
+        throw new Error('Falla simulada del mapa');
+      }
+    };
+  });
+  await pestana(page, 'Mapa').click();
+  const aviso = page.getByRole('tabpanel').getByRole('alert');
+  await expect(aviso).toContainText('La vista Mapa no se pudo mostrar');
+  await expect(alertas(page).getByRole('listitem').first()).toContainText('EMERGENCIA');
+
+  await pestana(page, 'Control de ERA').click();
+  await expect(aviso).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Registrar ingreso' })).toBeVisible();
+
+  // Resuelta la causa, «Reintentar» recupera la vista sin recargar la página.
+  await pestana(page, 'Mapa').click();
+  await expect(aviso).toBeVisible();
+  await page.evaluate(() => {
+    const ventana = window as unknown as { original: unknown; ResizeObserver: unknown };
+    ventana.ResizeObserver = ventana.original;
+  });
+  await aviso.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(aviso).toHaveCount(0);
+  await expect(page.locator('[data-sel="unidad:u-b1"]')).toBeVisible();
+});
+
+test('una falla general muestra un aviso en vez de una pantalla en blanco', async ({ page }) => {
+  // Sin formato de horas no se puede calcular ni una alerta: falla el tablero completo.
+  await page.addInitScript(() => {
+    Intl.DateTimeFormat = class {
+      constructor() {
+        throw new Error('Falla simulada del cálculo');
+      }
+    } as unknown as typeof Intl.DateTimeFormat;
+  });
+  await page.goto('/demo');
+  await expect(page.getByRole('heading', { name: 'Esta página no se pudo mostrar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+});
+
 test('el control de ERA registra un ingreso y queda en la bitácora', async ({ page }) => {
   await abrirDemoEn(page, 30);
   await pestana(page, 'Control de ERA').click();
