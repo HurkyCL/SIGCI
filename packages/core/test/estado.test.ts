@@ -60,42 +60,10 @@ describe('proyectar', () => {
       catalogo,
     );
     const v2 = estado.personal.find((p) => p.voluntarioId === 'v2');
-    expect(v2?.cilindrosUsados).toBe(1);
-    expect(v2?.cilindrosDesdeDescanso).toBe(1);
+    expect(v2?.cilindros).toEqual([{ en: min(30), minutosNominales: 51 }]);
     expect(v2?.minutosBajoERA).toBeCloseTo(20, 5);
     expect(v2?.estado).toBe('en_espera');
     expect(resumir(estado, min(30)).cilindrosConsumidos).toBe(1);
-  });
-
-  it('el descanso reinicia el conteo de cilindros seguidos', () => {
-    const estado = proyectar(
-      [
-        ...eventosBase(),
-        evento('ERA_INGRESO', min(10), 'control_era', {
-          ingresoId: 'i1',
-          voluntarioId: 'v2',
-          equipo: 'E-1',
-          sectorId: 's-int',
-          tarea: 'Ataque',
-          cilindro: CILINDRO_EN,
-          presionBar: 300,
-        }),
-        evento('ERA_SALIDA', min(30), 'control_era', { ingresoId: 'i1', presionBar: 120 }),
-        evento('PERSONAL_ESTADO', min(31), 'recursos', {
-          voluntarioId: 'v2',
-          estado: 'en_descanso',
-        }),
-        evento('PERSONAL_ESTADO', min(61), 'recursos', {
-          voluntarioId: 'v2',
-          estado: 'en_espera',
-        }),
-      ],
-      catalogo,
-    );
-    const v2 = estado.personal.find((p) => p.voluntarioId === 'v2');
-    expect(v2?.cilindrosDesdeDescanso).toBe(0);
-    expect(v2?.cilindrosUsados).toBe(1);
-    expect(v2?.inicioTramoContinuo).toBe(min(61));
   });
 
   it('avisa de un registro que no calza, sin romper la proyección', () => {

@@ -3,6 +3,7 @@ import {
   CILINDRO_4500_60,
   CONFIG_POR_DEFECTO,
   evento,
+  minutosNominales,
   ordenarEventos,
   presionDeRetorno,
   volumenAguaL,
@@ -94,6 +95,8 @@ interface PlanUnidad {
     posicion: [este: number, norte: number];
     grifoId?: Id;
   };
+  /** Dónde espera un carro que viene a relevar personal y no recibe un sector. */
+  posicionEnEspera?: [este: number, norte: number];
   retiro?: number;
 }
 
@@ -200,6 +203,11 @@ const PLAN_UNIDADES: PlanUnidad[] = [
     },
     retiro: 335,
   },
+  // Relevos: con 20 minutos de descanso tras cada cilindro, la primera respuesta no alcanza. Esperan
+  // en el Área de Espera y su gente entra a los sectores que lo necesitan.
+  { unidadId: 'u-b10', llegada: 32, posicionEnEspera: [-196, 100], retiro: 295 },
+  { unidadId: 'u-q2', llegada: 35, posicionEnEspera: [-160, 100], retiro: 265 },
+  { unidadId: 'u-rx7', llegada: 38, posicionEnEspera: [-178, 118], retiro: 280 },
 ];
 
 /** La Comandancia llega en su vehículo, sin dotación de carro. */
@@ -227,9 +235,14 @@ interface VoluntarioSim {
   puedeERA: boolean;
   cilindro: Cilindro;
   estado: EstadoSim;
-  cilindrosDesdeDescanso: number;
+  /** Minutos nominales de cilindro usados desde el último descanso. */
+  minutosCilindro: number;
+  /** Cilindros usados en todo el incidente: entra primero quien lleva menos. */
+  cilindros: number;
   disponibleDesde: number;
+  /** Cuándo empieza su próximo descanso y, si ya descansa, desde y hasta cuándo. */
   descansoDesde?: number;
+  descansaDesde?: number;
   descansoHasta?: number;
 }
 
@@ -308,7 +321,8 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
           unidad.tipo !== 'H',
         cilindro: cilindroDeCompania(unidad.companiaId),
         estado: 'ausente',
-        cilindrosDesdeDescanso: 0,
+        minutosCilindro: 0,
+        cilindros: 0,
         disponibleDesde: Number.POSITIVE_INFINITY,
       });
     }
@@ -330,7 +344,8 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       puedeERA: false,
       cilindro: CILINDRO_DEMO,
       estado: 'ausente',
-      cilindrosDesdeDescanso: 0,
+      minutosCilindro: 0,
+      cilindros: 0,
       disponibleDesde: Number.POSITIVE_INFINITY,
     });
   }
@@ -373,6 +388,15 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
         v.disponibleDesde = plan.llegada + 2;
       }
     });
+    if (plan.posicionEnEspera) {
+      const posicion = plan.posicionEnEspera;
+      programar(plan.llegada + 0.5, () =>
+        emitir('UNIDAD_UBICADA', plan.llegada + 0.5, 'recursos', {
+          unidadId: plan.unidadId,
+          ubicacion: enMetros(...posicion),
+        }),
+      );
+    }
     if (plan.asignacion) {
       const a = plan.asignacion;
       programar(a.min, () => {
@@ -518,6 +542,12 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       clave: '1-0',
     }),
   );
+  programar(24, () =>
+    emitir('NOTA', 24, 'comandante', {
+      texto: 'Se solicitan a la Central el B-10, el Q-2 y el RX-7 para relevar al personal con ERA',
+      clave: '2-6',
+    }),
+  );
   programar(31, () =>
     emitir('FACTOR_REGISTRADO', 31, 'comandante', {
       factor: {
@@ -627,6 +657,18 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       });
       lesionado.estado = 'retirado';
     }
+  });
+  // Alguien vuelve antes de completar su descanso: SIGCI lo avisa y Recursos lo manda de nuevo.
+  programar(101, () => {
+    const apurado = [...voluntarios.values()].find(
+      (v) => v.estado === 'descanso' && 101 - v.descansaDesde! >= 8 && 101 - v.descansaDesde! <= 15,
+    );
+    if (!apurado) return;
+    const pasaA = (minuto: number, estado: 'en_espera' | 'en_descanso') =>
+      emitir('PERSONAL_ESTADO', minuto, 'recursos', { voluntarioId: apurado.id, estado });
+    pasaA(101, 'en_espera');
+    pasaA(106, 'en_descanso');
+    apurado.descansoHasta = 128;
   });
   programar(112, () =>
     emitir('FACTOR_RESUELTO', 112, 'recursos', {
@@ -756,7 +798,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
       (v) =>
         v.estado === 'disponible' &&
         v.puedeERA &&
-        v.cilindrosDesdeDescanso < CONFIG_POR_DEFECTO.cilindrosAntesDeDescanso &&
+        v.minutosCilindro < CONFIG_POR_DEFECTO.minutosCilindroAntesDeDescanso &&
         v.disponibleDesde <= t &&
         !unidadesRetirandose.has(v.unidadId),
     );
@@ -765,7 +807,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     const candidatos = rnd.mezclar(elegibles(t)).sort((a, b) => {
       const pa = sectorDeUnidad.get(a.unidadId) === sectorId ? 0 : 1;
       const pb = sectorDeUnidad.get(b.unidadId) === sectorId ? 0 : 1;
-      return pa - pb || a.cilindrosDesdeDescanso - b.cilindrosDesdeDescanso;
+      return pa - pb || a.cilindros - b.cilindros;
     });
     const primero = candidatos[0];
     if (!primero) return;
@@ -812,8 +854,8 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
     };
     // Un equipo del frente norte olvida reportar: la demo muestra la alerta de falta de reporte.
     if (sectorId === 's-a' && ingreso >= 118 && !equipos.some((e) => e.omitirReportesHasta > 100)) {
-      equipo.omitirReportesHasta = ingreso + 13;
-      equipo.salida = Math.max(equipo.salida, ingreso + 12.5);
+      equipo.omitirReportesHasta = ingreso + 14.5;
+      equipo.salida = Math.max(equipo.salida, ingreso + 14);
     }
     equipos.push(equipo);
 
@@ -866,13 +908,14 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
           });
           const v = voluntarios.get(m.voluntarioId)!;
           v.estado = 'disponible';
-          v.cilindrosDesdeDescanso += 1;
+          v.minutosCilindro += minutosNominales(m.cilindro);
+          v.cilindros += 1;
           v.disponibleDesde = e.salida + rnd.entre(3, 6); // cambio de cilindro
-          if (v.cilindrosDesdeDescanso >= CONFIG_POR_DEFECTO.cilindrosAntesDeDescanso) {
+          if (v.minutosCilindro >= CONFIG_POR_DEFECTO.minutosCilindroAntesDeDescanso) {
             // A veces el envío a descanso se atrasa: la demo muestra la alerta de descanso.
-            const espera = rnd.probabilidad(0.35) ? rnd.entre(6, 14) : rnd.entre(0.5, 3);
+            const espera = rnd.probabilidad(0.2) ? rnd.entre(5, 10) : rnd.entre(0.5, 2);
             v.descansoDesde = e.salida + espera;
-            v.descansoHasta = v.descansoDesde + rnd.entre(25, 40);
+            v.descansoHasta = v.descansoDesde + rnd.entre(21, 30);
           }
         }
       }
@@ -886,6 +929,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
           estado: 'en_descanso',
         });
         v.estado = 'descanso';
+        v.descansaDesde = v.descansoDesde;
         v.descansoDesde = undefined;
       } else if (
         v.estado === 'descanso' &&
@@ -897,7 +941,7 @@ export function generarIncidenteDemo(opciones: OpcionesEscenario = {}): Incident
           estado: 'en_espera',
         });
         v.estado = 'disponible';
-        v.cilindrosDesdeDescanso = 0;
+        v.minutosCilindro = 0;
         v.disponibleDesde = v.descansoHasta + 1;
         v.descansoHasta = undefined;
       }

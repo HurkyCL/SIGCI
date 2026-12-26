@@ -236,7 +236,7 @@ export default function Inicio() {
             <div className="rounded-[1.75rem] bg-tinta p-3 shadow-[0_30px_60px_-28px_rgb(27_40_54/0.55)] sm:p-4">
               <Image
                 src={escena}
-                alt="SIGCI en una tablet durante la demo: el equipo E-18 declara emergencia en el interior y aparece primero en las alertas"
+                alt="SIGCI en una tablet durante la demo: el equipo E-20 declara emergencia en el interior y aparece primero en las alertas"
                 sizes="(min-width: 1024px) 56vw, 100vw"
                 className="h-auto w-full rounded-[0.9rem]"
                 preload

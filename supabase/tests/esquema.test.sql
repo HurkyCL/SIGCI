@@ -23,8 +23,8 @@ begin
     'las cuatro áreas de sector dibujadas';
   assert (select count(*) from puntos_mapa where incidente_id = 'inc-demo') = 4,
     'Puesto de Comando, Área de Espera, Base y un peligro';
-  assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo') = 9,
-    'los nueve carros asignados quedan en el mapa';
+  assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo') = 12,
+    'quedan en el mapa los nueve carros asignados y los tres de relevo';
   assert (select count(*) from unidades_en_mapa where incidente_id = 'inc-demo' and grifo_id is not null) = 0,
     'al retirarse, los carros dejan sus grifos';
   assert (select estado from grifos where id = 'g-02') = 'baja_presion', 'el estado informado queda en el grifo';

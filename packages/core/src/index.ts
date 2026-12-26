@@ -9,6 +9,7 @@ export * from './formato';
 export * from './versiones';
 export * from './estado';
 export * from './personal';
+export * from './descanso';
 export * from './alertas';
 export * from './resumen';
 export * from './bitacora';

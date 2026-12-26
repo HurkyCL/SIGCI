@@ -1,5 +1,6 @@
 import { ETIQUETA_CATEGORIA_FACTOR } from './catalogos';
 import { CONFIG_POR_DEFECTO, type ConfigOperativa } from './config';
+import { evaluarDescanso } from './descanso';
 import { evaluarIngreso } from './era';
 import { estadoDeGrifo, grifoConProblemas } from './geo';
 import {
@@ -249,12 +250,13 @@ export function calcularAlertas(
 
   // ---- Personal: descanso y relevo (agrupados para no saturar al CI) ----
   const dentro = new Set(ingresosAbiertos(estado).map((i) => i.voluntarioId));
-  const activos = personalEnEscena(estado).filter(
-    (p) => p.estado !== 'en_descanso' && !dentro.has(p.voluntarioId),
-  );
+  const personal = personalEnEscena(estado).map((p) => ({
+    p,
+    descanso: evaluarDescanso(p, ahora, config),
+  }));
 
-  const requierenDescanso = activos.filter(
-    (p) => p.cilindrosDesdeDescanso >= config.cilindrosAntesDeDescanso,
+  const requierenDescanso = personal.filter(
+    ({ p, descanso }) => descanso.requiereDescanso && !dentro.has(p.voluntarioId),
   );
   if (requierenDescanso.length > 0) {
     alertas.push({
@@ -264,17 +266,21 @@ export function calcularAlertas(
       titulo: `${requierenDescanso.length} ${
         requierenDescanso.length === 1 ? 'voluntario requiere' : 'voluntarios requieren'
       } descanso`,
-      detalle: `${config.cilindrosAntesDeDescanso} o más cilindros seguidos: ${requierenDescanso
-        .map((p) => etiquetaPersona(estado, p.voluntarioId))
-        .join(', ')}.`,
+      detalle: `${requierenDescanso.length === 1 ? 'Usó' : 'Usaron'} ${config.minutosCilindroAntesDeDescanso} min o más de cilindro: ${requierenDescanso
+        .map(({ p, descanso }) => {
+          const quien = etiquetaPersona(estado, p.voluntarioId);
+          return descanso.descansoIncompletoMin === undefined
+            ? quien
+            : `${quien}, que volvió tras descansar ${formatearDuracion(descanso.descansoIncompletoMin)} de ${config.minutosDescanso}`;
+        })
+        .join('; ')}.`,
       referencia: { tipo: 'personal', id: 'grupo' },
     });
   }
 
-  const requierenRelevo = personalEnEscena(estado).filter(
-    (p) =>
-      p.estado !== 'en_descanso' &&
-      minutosEntre(p.inicioTramoContinuo, ahora) >= config.horasAvisoRelevo * 60,
+  const requierenRelevo = personal.filter(
+    ({ p, descanso }) =>
+      p.estado !== 'en_descanso' && descanso.minutosContinuos >= config.horasAvisoRelevo * 60,
   );
   if (requierenRelevo.length > 0) {
     alertas.push({
@@ -285,7 +291,7 @@ export function calcularAlertas(
         requierenRelevo.length === 1 ? 'voluntario supera' : 'voluntarios superan'
       } ${config.horasAvisoRelevo} h continuas`,
       detalle: `Planifica relevos: ${requierenRelevo
-        .map((p) => etiquetaPersona(estado, p.voluntarioId))
+        .map(({ p }) => etiquetaPersona(estado, p.voluntarioId))
         .join(', ')}.`,
       referencia: { tipo: 'personal', id: 'grupo' },
     });

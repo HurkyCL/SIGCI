@@ -28,16 +28,17 @@ carro. Si retrocedes a un momento anterior a tu acción, vuelves a ver la demo o
 
 Momentos para recorrer, cada uno abre la demo en ese minuto:
 
-| Minuto | Hora  | Qué pasa                                                                                                                           |
-| ------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 3      | 14:43 | [Nadie ha asumido el mando todavía](https://sigci-iota.vercel.app/demo?minuto=3&vista=mando): SIGCI lo pide como alerta crítica    |
-| 23     | 15:03 | [Grifo con baja presión](https://sigci-iota.vercel.app/demo?minuto=23&vista=mapa): el B-1 usa el G-02 y aparece una alerta         |
-| 58     | 15:38 | [Emergencia en el interior](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero): un bombero desorientado                 |
-| 70     | 15:50 | [Colapso de techumbre](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=mapa): todos fuera del interior (7-8)                  |
-| 132    | 16:52 | [Equipo sin reporte](https://sigci-iota.vercel.app/demo?minuto=132&vista=era): diez minutos sin informar su presión                |
-| 150    | 17:10 | [Incendio controlado](https://sigci-iota.vercel.app/demo?minuto=150.5&vista=bitacora) (6-7): empieza el enfriamiento y la remoción |
-| 240    | 18:40 | [Relevo de mando](https://sigci-iota.vercel.app/demo?minuto=240.5&vista=mando) al empezar el tercer periodo                        |
-| 322    | 20:02 | [Incendio extinguido](https://sigci-iota.vercel.app/demo?minuto=322&vista=bitacora): retiro de carros e informe                    |
+| Minuto | Hora  | Qué pasa                                                                                                                                    |
+| ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3      | 14:43 | [Nadie ha asumido el mando todavía](https://sigci-iota.vercel.app/demo?minuto=3&vista=mando): SIGCI lo pide como alerta crítica             |
+| 23     | 15:03 | [Grifo con baja presión](https://sigci-iota.vercel.app/demo?minuto=23&vista=mapa): el B-1 usa el G-02 y aparece una alerta                  |
+| 58     | 15:38 | [Emergencia en el interior](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero): un bombero desorientado                          |
+| 70     | 15:50 | [Colapso de techumbre](https://sigci-iota.vercel.app/demo?minuto=70.5&vista=mapa): todos fuera del interior (7-8)                           |
+| 101    | 16:21 | [Descanso interrumpido](https://sigci-iota.vercel.app/demo?minuto=101.5&vista=recursos): alguien vuelve tras descansar 14 de los 20 minutos |
+| 132    | 16:52 | [Equipo sin reporte](https://sigci-iota.vercel.app/demo?minuto=132&vista=era): diez minutos sin informar su presión                         |
+| 150    | 17:10 | [Incendio controlado](https://sigci-iota.vercel.app/demo?minuto=150.5&vista=bitacora) (6-7): empieza el enfriamiento y la remoción          |
+| 240    | 18:40 | [Relevo de mando](https://sigci-iota.vercel.app/demo?minuto=240.5&vista=mando) al empezar el tercer periodo                                 |
+| 322    | 20:02 | [Incendio extinguido](https://sigci-iota.vercel.app/demo?minuto=322&vista=bitacora): retiro de carros e informe                             |
 
 ## Cómo está organizada la pantalla
 
@@ -83,19 +84,19 @@ mira y decide.
 
 La escena completa de un vistazo. Es la vista del CI.
 
-![El tablero en el minuto 58: el equipo E-18 del interior está en emergencia](../apps/web/public/manual/tablero.png)
+![El tablero en el minuto 58: el equipo E-20 del interior está en emergencia](../apps/web/public/manual/tablero.png)
 
 1. **Cifras de la escena**: personas bajo ERA, personas disponibles para ingresar (en espera y
    sin descanso pendiente) y cuántas más hay con su unidad, personal en escena, carros en escena y
    cilindros consumidos.
 2. **Un sector por columna**, de la zona caliente a la fría, con los carros asignados y su tarea.
    Al final está la reserva: los carros en espera o fuera de servicio.
-3. **Tarjeta de equipo**: el código (por ejemplo, E-20), el tiempo dentro, el estado del equipo, la
+3. **Tarjeta de equipo**: el código (por ejemplo, E-22), el tiempo dentro, el estado del equipo, la
    hora de retorno y, por cada integrante, la presión estimada, una barra con el aire útil que le
    queda, su cilindro y su consumo.
 
 El borde izquierdo de la tarjeta toma el color del integrante en peor situación, y una emergencia
-activa hace pulsar la tarjeta, como la del E-18 en la imagen.
+activa hace pulsar la tarjeta, como la del E-20 en la imagen.
 [Ábrelo en la demo](https://sigci-iota.vercel.app/demo?minuto=58.5&vista=tablero).
 
 ## Mapa
@@ -235,8 +236,10 @@ Carros y personal en la escena. La usa el encargado de recursos.
    marcarlo fuera de servicio o retirarlo.
 2. **Registrar llegada**: elige el carro que llega; llega con su dotación.
 3. **Personal**: el tiempo continuo en escena, los cilindros seguidos sobre el total y el tiempo
-   total bajo ERA. Un triángulo marca a quien necesita descanso (2 cilindros seguidos) o relevo (4
-   horas continuas). Enviar a alguien a descanso reinicia ambos conteos. Los filtros muestran solo a
+   total bajo ERA. Un triángulo marca a quien necesita descanso (un cilindro de 45 o de 60
+   minutos, o dos de 30) o relevo (4 horas continuas). Un descanso de 20 minutos reinicia ambos
+   conteos, y bajo el estado se ve cuánto falta para cumplirlo. Si alguien vuelve antes, SIGCI lo
+   avisa y los conteos siguen, pero no impide que entre: decide el CI. Los filtros muestran solo a
    los que están en espera, con su unidad, en descanso o requieren descanso o relevo.
 
 El estado de cada persona sigue al de su carro, sin que nadie lo registre:
@@ -300,7 +303,7 @@ qué pasó y, si hace falta, registra la corrección: el original no se borra.
 | Equipo debe salir               | Atención                                    | Ordenar la salida                                        |
 | Factor                          | La del factor                               | Revisar el factor en la vista Factores                   |
 | Equipos salen pronto            | Información                                 | Preparar el relevo                                       |
-| Descanso                        | Atención                                    | Enviar a descanso a quienes llevan 2 cilindros seguidos  |
+| Descanso                        | Atención                                    | Enviar a descansar 20 minutos a las personas que nombra  |
 | Relevo                          | Atención                                    | Planificar el relevo de quienes llevan 4 horas continuas |
 | Sin carros de reserva           | Atención                                    | Evaluar pedir refuerzos                                  |
 | Carro en un grifo con problemas | Atención; crítica si el grifo está sin agua | Conectar el carro a otro grifo en el Mapa                |
@@ -342,7 +345,8 @@ real.
 | Intervalo de reporte                     | 10 minutos                                                                                                     |
 | Margen antes de "aire excedido"          | 3 minutos                                                                                                      |
 | Aviso antes del retorno                  | 3 minutos                                                                                                      |
-| Cilindros seguidos antes de descanso     | 2                                                                                                              |
+| Minutos de cilindro antes de descanso    | 45: un cilindro de 45 o de 60, o dos de 30                                                                     |
+| Descanso mínimo                          | 20 minutos                                                                                                     |
 | Horas continuas antes de sugerir relevo  | 4                                                                                                              |
 | Aviso antes del fin del periodo          | 15 minutos                                                                                                     |
 | Cilindros de la demo                     | 4500 psi de 45 minutos (1841 L) y de 60 minutos (2464 L), reserva al 33 %. La 3ª, la 4ª y la 7ª usan los de 60 |

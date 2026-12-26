@@ -39,7 +39,7 @@ describe('escenario de demostración', () => {
   it('opera varias horas con rotación de ERA', () => {
     const estado = proyectar(demo.eventos, demo.catalogo);
     expect(estado.ingresosERA.length).toBeGreaterThan(80);
-    expect(estado.personal.some((p) => p.cilindrosUsados >= 3)).toBe(true);
+    expect(estado.personal.some((p) => p.cilindros.length >= 3)).toBe(true);
   });
 
   it('despacha el H-1 por ser un 10-0-4 y su dotación no entra en la rotación de ERA', () => {

@@ -1,4 +1,5 @@
 import { ETIQUETA_EVENTO } from './catalogos';
+import { minutosNominales } from './descanso';
 import type { Evento } from './eventos';
 import type {
   CambioEstado,
@@ -119,10 +120,8 @@ function llegaPersonal(estado: EstadoIncidente, e: Evento, voluntarioId: Id, uni
     unidadId,
     estado: 'en_espera',
     llegada: en,
-    cilindrosUsados: 0,
-    cilindrosDesdeDescanso: 0,
+    cilindros: [],
     minutosBajoERA: 0,
-    inicioTramoContinuo: en,
     historial: [{ estado: 'en_espera', en }],
   });
 }
@@ -258,12 +257,8 @@ function aplicar(estado: EstadoIncidente, e: Evento): void {
       const p = personalActivo(estado, e.datos.voluntarioId);
       if (!p)
         return porRevisar(`${nombreVoluntario(cat, e.datos.voluntarioId)} no está en la escena.`);
-      const anterior = p.estado;
       p.estado = e.datos.estado;
       p.sectorId = e.datos.estado === 'asignado' ? e.datos.sectorId : undefined;
-      if (e.datos.estado === 'en_descanso') p.cilindrosDesdeDescanso = 0;
-      if (anterior === 'en_descanso' && e.datos.estado !== 'en_descanso')
-        p.inicioTramoContinuo = e.en;
       if (e.datos.estado === 'retirado') p.retiro = e.en;
       registrarCambio(p.historial, e.datos.estado, e.en);
       return;
@@ -317,8 +312,7 @@ function aplicar(estado: EstadoIncidente, e: Evento): void {
       if (i.emergencia && i.emergencia.resueltaEn === undefined) i.emergencia.resueltaEn = e.en;
       const p = personalActivo(estado, i.voluntarioId);
       if (p) {
-        p.cilindrosUsados += 1;
-        p.cilindrosDesdeDescanso += 1;
+        p.cilindros.push({ en: e.en, minutosNominales: minutosNominales(i.cilindro) });
         p.minutosBajoERA += minutosEntre(i.ingreso.en, e.en);
         p.estado = 'en_espera';
         p.sectorId = undefined;

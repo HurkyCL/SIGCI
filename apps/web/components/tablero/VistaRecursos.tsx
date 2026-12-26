@@ -8,6 +8,7 @@ import {
   buscarUnidad,
   buscarVoluntario,
   etiquetaCompania,
+  evaluarDescanso,
   formatearDuracion,
   formatearHora,
   ingresosAbiertos,
@@ -16,6 +17,7 @@ import {
   situacionPersonal,
   unidadesEnEscena,
   type EstadoRecurso,
+  type EvaluacionDescanso,
 } from '@sigci/core';
 import { Coffee, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
@@ -26,6 +28,16 @@ const ESTADOS_UNIDAD: EstadoRecurso[] = ['en_espera', 'asignado', 'fuera_de_serv
 const ESTADOS_PERSONAL: EstadoRecurso[] = ['en_espera', 'en_descanso', 'retirado'];
 
 type Filtro = 'todos' | 'disponibles' | 'con_su_unidad' | 'descanso' | 'requieren';
+
+/** Cómo va el descanso de una persona, o por qué se le vuelve a pedir. */
+function notaDescanso(d: EvaluacionDescanso, minimo: number): string | undefined {
+  if (d.faltanMin === 0) return 'Descanso cumplido';
+  if (d.faltanMin !== undefined) return `Le faltan ${Math.ceil(d.faltanMin)} min de descanso`;
+  if (d.requiereDescanso && d.descansoIncompletoMin !== undefined) {
+    return `Descansó ${formatearDuracion(d.descansoIncompletoMin)} de ${minimo}`;
+  }
+  return undefined;
+}
 
 function LlegadaUnidad({ sim }: { sim: Simulacion }) {
   const { estado } = sim;
@@ -77,9 +89,9 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
     .map((p) => ({
       p,
       v: buscarVoluntario(estado.catalogo, p.voluntarioId),
-      continuo: minutosEntre(p.inicioTramoContinuo, ahora),
+      descanso: evaluarDescanso(p, ahora, config),
     }))
-    .filter(({ p, continuo }) => {
+    .filter(({ p, descanso }) => {
       const situacion = situacionPersonal(estado, p);
       if (filtro === 'disponibles') return situacion === 'en_espera';
       if (filtro === 'con_su_unidad') return situacion === 'con_su_unidad';
@@ -87,11 +99,11 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
       if (filtro === 'requieren')
         return (
           p.estado !== 'en_descanso' &&
-          (p.cilindrosDesdeDescanso >= config.cilindrosAntesDeDescanso || continuo >= limiteMin)
+          (descanso.requiereDescanso || descanso.minutosContinuos >= limiteMin)
         );
       return true;
     })
-    .sort((a, b) => b.continuo - a.continuo);
+    .sort((a, b) => b.descanso.minutosContinuos - a.descanso.minutosContinuos);
 
   return (
     <div className="flex flex-col gap-8">
@@ -191,7 +203,7 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
 
       <Seccion
         titulo={`Personal (${personalEnEscena(estado).length})`}
-        descripcion={`Se marca a quien lleva ${config.cilindrosAntesDeDescanso} cilindros seguidos o más de ${config.horasAvisoRelevo} h continuas en escena. El descanso reinicia ambos conteos.`}
+        descripcion={`Se marca a quien usó ${config.minutosCilindroAntesDeDescanso} min o más de cilindro (su duración nominal) o lleva más de ${config.horasAvisoRelevo} h continuas en escena. Un descanso de ${config.minutosDescanso} min reinicia ambos conteos; uno más corto, no.`}
         acciones={
           <Segmentado<Filtro>
             nombre="Filtrar personal"
@@ -227,13 +239,13 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                   </td>
                 </tr>
               ) : (
-                personal.map(({ p, v, continuo }) => {
+                personal.map(({ p, v, descanso }) => {
                   const compania = v ? buscarCompania(estado.catalogo, v.companiaId) : undefined;
                   const esDentro = dentro.has(p.voluntarioId);
-                  const pideDescanso =
-                    p.cilindrosDesdeDescanso >= config.cilindrosAntesDeDescanso &&
-                    p.estado !== 'en_descanso';
-                  const pideRelevo = continuo >= limiteMin && p.estado !== 'en_descanso';
+                  const pideDescanso = descanso.requiereDescanso;
+                  const pideRelevo =
+                    descanso.minutosContinuos >= limiteMin && p.estado !== 'en_descanso';
+                  const nota = notaDescanso(descanso, config.minutosDescanso);
                   return (
                     <tr key={p.voluntarioId} className="border-b border-linea-suave last:border-0">
                       <td className="px-3 py-2">
@@ -256,7 +268,7 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                           <Selector
                             aria-label={`Estado de ${v?.nombre}`}
                             value={ESTADOS_PERSONAL.includes(p.estado) ? p.estado : 'en_espera'}
-                            className="min-h-9 w-48"
+                            className="min-h-9 min-w-48"
                             onChange={(e) =>
                               sim.registrar('PERSONAL_ESTADO', 'recursos', {
                                 voluntarioId: p.voluntarioId,
@@ -272,6 +284,9 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                             ))}
                           </Selector>
                         )}
+                        {nota && !esDentro ? (
+                          <p className="mt-1 text-[0.8125rem] text-tinta-2">{nota}</p>
+                        ) : null}
                       </td>
                       <td className="cifras px-3 py-2 text-right">
                         <span className="inline-flex items-center gap-1.5">
@@ -281,7 +296,7 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                           {p.estado === 'en_descanso' ? (
                             <Coffee aria-label="En descanso" size={15} className="text-tinta-2" />
                           ) : null}
-                          {formatearDuracion(continuo)}
+                          {formatearDuracion(descanso.minutosContinuos)}
                         </span>
                       </td>
                       <td className="cifras px-3 py-2 text-right">
@@ -289,7 +304,7 @@ export function VistaRecursos({ sim }: { sim: Simulacion }) {
                           {pideDescanso ? (
                             <TriangleAlert aria-label="Requiere descanso" size={15} />
                           ) : null}
-                          {p.cilindrosDesdeDescanso} de {p.cilindrosUsados}
+                          {descanso.cilindrosSeguidos} de {p.cilindros.length}
                         </span>
                       </td>
                       <td className="cifras px-3 py-2 text-right">

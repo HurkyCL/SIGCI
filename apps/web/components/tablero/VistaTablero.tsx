@@ -4,6 +4,7 @@ import {
   ETIQUETA_ZONA,
   buscarUnidad,
   buscarVoluntario,
+  evaluarDescanso,
   personalEnEscena,
   situacionPersonal,
   unidadesEnEscena,
@@ -38,7 +39,7 @@ export function VistaTablero({ sim, foco }: { sim: Simulacion; foco?: string }) 
   const paraERA = personal.filter(
     (p) =>
       buscarVoluntario(estado.catalogo, p.voluntarioId)?.certificaciones.includes('ERA') &&
-      p.cilindrosDesdeDescanso < config.cilindrosAntesDeDescanso,
+      !evaluarDescanso(p, ahora, config).requiereDescanso,
   );
   const cuantos = (situacion: SituacionPersonal) =>
     paraERA.filter((p) => situacionPersonal(estado, p) === situacion).length;

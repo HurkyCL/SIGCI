@@ -29,12 +29,12 @@ La regla de diseño es simple: el CI no tiene tiempo para escribir. Otros roles 
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Control de ERA** | Registra ingresos con presión y hora. Estima cuándo debe salir cada equipo, recalcula con el consumo real de cada reporte y alerta por falta de reporte, reserva, aire excedido o emergencia.                 |
 | **Mapa**           | Sectores dibujados por zona, carros con el grifo que usa cada uno, instalaciones del SCI (Puesto de Comando, Área de Espera, Base, helipuntos, ACV) y peligros. Avisa si un carro usa un grifo con problemas. |
-| **Recursos**       | Unidades por sector, personal disponible, cilindros seguidos y horas continuas en escena. Avisa cuando alguien necesita descanso o relevo.                                                                    |
+| **Recursos**       | Unidades por sector, personal disponible, cilindros seguidos y horas continuas en escena. Avisa cuando alguien necesita descanso (un cilindro de 45 o 60 min, o dos de 30) o relevo.                          |
 | **Factores**       | Clima, agua, estructura, tránsito, lesionados, fallas de material: externos e internos, con severidad y resolución.                                                                                           |
 | **Mando**          | El CI asume o traspasa el mando, inicia periodos operacionales con objetivos, define sectores y cambia la fase del incidente.                                                                                 |
 | **Bitácora**       | Todo queda registrado con hora, autor y clave radial, sin posibilidad de editar ni borrar. Informe imprimible.                                                                                                |
 
-La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (613 eventos, 130
+La **demo** reproduce un incendio ficticio de 6 horas en una bodega de neumáticos (855 eventos, 144
 ingresos con ERA con cilindros de 45 y 60 minutos, una emergencia en el interior, un colapso de techumbre y un relevo de mando). Se
 puede pausar, adelantar, saltar a momentos clave y registrar acciones propias. Si intervienes (por
 ejemplo, sacas antes a un equipo), el simulador deja de manejar a esa persona o unidad.

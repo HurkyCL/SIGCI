@@ -209,6 +209,31 @@ test('la dotación de un carro pasa a «Con su unidad» cuando el carro trabaja'
   await expect(delH1).toHaveCount(cuantos);
 });
 
+test('quien vuelve antes de completar el descanso queda avisado, pero puede entrar', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 101.5);
+  const aviso = alertas(page).getByRole('listitem').filter({ hasText: 'requieren descanso' });
+  await expect(aviso).toContainText('que volvió tras descansar 14 min de 20');
+
+  await pestana(page, 'Recursos').click();
+  const apurado = page.getByRole('row').filter({ hasText: 'Descansó 14 min de 20' });
+  await expect(apurado).toHaveCount(1);
+  await expect(page.getByText(/^Le faltan \d+ min de descanso$/).first()).toBeVisible();
+
+  await pestana(page, 'Control de ERA').click();
+  const formulario = page.locator('form').filter({ hasText: 'Registrar ingreso' });
+  const integrante = formulario.getByLabel('Integrante 1', { exact: true });
+  await expect(formulario.getByRole('status')).toHaveCount(0);
+  const opcion = integrante.locator('option', { hasText: 'debe descansar' }).first();
+  await integrante.selectOption((await opcion.getAttribute('value'))!);
+  await expect(formulario.getByRole('status')).toContainText('descansar 20 min');
+
+  // Avisa, no bloquea: decide el CI.
+  await formulario.getByRole('button', { name: 'Registrar ingreso' }).click();
+  await expect(page.getByRole('heading', { name: 'Equipos dentro (4)' })).toBeVisible();
+});
+
 test('dos salidas del mismo bombero quedan a la vista como registro por revisar', async ({
   page,
 }) => {
