@@ -171,10 +171,11 @@ export function TableroDemo() {
           </LimiteDeError>
         </div>
         <main className="min-w-0 px-4 py-5 lg:px-6 print:hidden">
+          {/* relative: sin él, el texto oculto de una pestaña fuera de pantalla ensancha la página. */}
           <div
             role="tablist"
             aria-label="Vistas del incidente"
-            className="mb-3 flex gap-1 overflow-x-auto border-b border-linea"
+            className="relative mb-3 flex gap-1 overflow-x-auto border-b border-linea"
           >
             {pestanas.map((p) => (
               <button
