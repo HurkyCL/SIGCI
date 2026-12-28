@@ -2,9 +2,10 @@
 
 Cada versión cierra un sprint.
 
-## Próxima versión: sprint de mejoras
+## v0.3.0 (2026-12-28): el cuidado del personal
 
-Reglas más cercanas al terreno y una base más firme antes de conectar la base de datos.
+El CI ve quién está disponible de verdad, quién debe descansar y quién puede estar en peligro aunque
+figure fuera. Por dentro, una base más firme antes de conectar la base de datos.
 
 ### Qué trae
 
@@ -36,6 +37,13 @@ Reglas más cercanas al terreno y una base más firme antes de conectar la base 
   [ADR 0007](docs/adr/0007-validar-al-leer.md).
 - 119 pruebas del núcleo, 69 del simulador y de la base de datos, y 31 de punta a punta. Las ramas
   probadas suben de 63 % a 98 % en las alertas y de 65 % a 98 % en el estado.
+- Para unir un cambio a `main`, la integración continua debe pasar.
+
+### Próximos sprints
+
+- Sprint 3: base de datos conectada, cuentas por rol, sincronización entre tablets y funcionamiento
+  sin conexión.
+- Más adelante: mapa sobre las calles de OpenStreetMap e importación de los grifos del Cuerpo.
 
 ## v0.2.0 (2026-12-20): el mapa táctico
 
