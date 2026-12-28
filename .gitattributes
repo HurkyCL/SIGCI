@@ -1,0 +1,2 @@
+# Fin de línea LF en todos los equipos: en Windows, Git convierte a CRLF y Prettier lo rechaza.
+* text=auto eol=lf

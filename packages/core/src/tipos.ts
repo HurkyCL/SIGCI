@@ -164,19 +164,21 @@ export interface ReporteGrifo {
   en: Instante;
 }
 
+export interface CilindroUsado {
+  /** Momento en que salió con ese cilindro. */
+  en: Instante;
+  minutosNominales: number;
+}
+
 export interface PersonalEnIncidente {
   voluntarioId: Id;
   unidadId?: Id;
   estado: EstadoRecurso;
   llegada: Instante;
   sectorId?: Id;
-  /** Cilindros consumidos en todo el incidente. */
-  cilindrosUsados: number;
-  /** Cilindros consumidos desde el último descanso (rehabilitación). */
-  cilindrosDesdeDescanso: number;
+  /** Cilindros usados en el incidente, en orden. El descanso se calcula con `evaluarDescanso`. */
+  cilindros: CilindroUsado[];
   minutosBajoERA: number;
-  /** Momento desde el que se cuenta el tiempo continuo en escena (llegada o fin del último descanso). */
-  inicioTramoContinuo: Instante;
   retiro?: Instante;
   historial: CambioEstado[];
 }

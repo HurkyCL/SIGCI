@@ -8,7 +8,10 @@ import {
   buscarVoluntario,
   consumoObservadoLmin,
   crearId,
+  dondeFigura,
+  emergenciasFuera,
   etiquetaCompania,
+  evaluarDescanso,
   formatearDuracion,
   formatearHora,
   ingresosAbiertos,
@@ -17,6 +20,7 @@ import {
   personalEnEscena,
   type Cilindro,
 } from '@sigci/core';
+import { Siren, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { equiposDentro, type MiembroEvaluado } from '@/lib/equipos';
 import type { Simulacion } from '@/lib/useSimulacion';
@@ -129,7 +133,7 @@ function AccionesMiembro({ miembro, sim }: { miembro: MiembroEvaluado; sim: Simu
 }
 
 function FormularioIngreso({ sim }: { sim: Simulacion }) {
-  const { estado } = sim;
+  const { estado, ahora, config } = sim;
   const dentro = new Set(ingresosAbiertos(estado).map((i) => i.voluntarioId));
   const candidatos = personalEnEscena(estado)
     .filter(
@@ -138,9 +142,17 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
         p.estado !== 'en_descanso' &&
         p.estado !== 'fuera_de_servicio',
     )
-    .map((p) => ({ p, v: buscarVoluntario(estado.catalogo, p.voluntarioId) }))
+    .map((p) => ({
+      p,
+      v: buscarVoluntario(estado.catalogo, p.voluntarioId),
+      descanso: evaluarDescanso(p, ahora, config),
+    }))
     .filter((x) => x.v?.certificaciones.includes('ERA'))
-    .sort((a, b) => a.p.cilindrosDesdeDescanso - b.p.cilindrosDesdeDescanso);
+    .sort(
+      (a, b) =>
+        Number(a.descanso.requiereDescanso) - Number(b.descanso.requiereDescanso) ||
+        a.descanso.cilindrosSeguidos - b.descanso.cilindrosSeguidos,
+    );
   const sectores = estado.sectores.filter((s) => s.zona !== 'fria');
   const codigos = estado.ingresosERA.map((i) => i.equipo);
 
@@ -164,9 +176,15 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
     if (!x?.v) return voluntarioId;
     const c = buscarCompania(estado.catalogo, x.v.companiaId);
     const u = x.p.unidadId ? buscarUnidad(estado.catalogo, x.p.unidadId)?.codigo : undefined;
-    const cil = x.p.cilindrosDesdeDescanso;
-    return `${x.v.nombre} (${c ? etiquetaCompania(c) : ''}${u ? `, ${u}` : ''}) ${cil === 0 ? 'sin cilindros' : `${cil} ${cil === 1 ? 'cilindro' : 'cilindros'} seguidos`}`;
+    const cil = x.descanso.cilindrosSeguidos;
+    const pendiente = x.descanso.requiereDescanso ? ', debe descansar' : '';
+    return `${x.v.nombre} (${c ? etiquetaCompania(c) : ''}${u ? `, ${u}` : ''}) ${cil === 0 ? 'sin cilindros' : `${cil} ${cil === 1 ? 'cilindro seguido' : 'cilindros seguidos'}${pendiente}`}`;
   };
+
+  const sinDescansar = [integrante1, integrante2]
+    .map((id) => candidatos.find((c) => c.p.voluntarioId === id))
+    .filter((c) => c?.descanso.requiereDescanso)
+    .map((c) => c?.v?.nombre);
 
   const registrar = (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,6 +321,16 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
       <Campo etiqueta="Tarea">
         <Entrada value={tarea} onChange={(e) => setTarea(e.target.value)} />
       </Campo>
+      {sinDescansar.length > 0 ? (
+        <p role="status" className="tinte-aviso flex gap-2 rounded-[5px] px-3 py-2 text-sm">
+          <TriangleAlert aria-hidden size={17} strokeWidth={2.4} className="mt-0.5 shrink-0" />
+          <span>
+            <span className="font-semibold">{sinDescansar.join(' y ')}</span>{' '}
+            {sinDescansar.length === 1 ? 'debe' : 'deben'} descansar {config.minutosDescanso} min
+            antes de volver a entrar. Puedes registrar el ingreso si el CI lo decide.
+          </span>
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm font-semibold text-critico-fuerte">
           {error}
@@ -318,6 +346,42 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
 /** El campo ya se llama "Cilindro": la opción muestra solo lo que distingue a cada uno. */
 const opcionCilindro = (c: Cilindro) => (c.corto ?? c.nombre).replace(/^Cilindro (de )?/, '');
 
+/** Emergencias de quien ya figura fuera. No tienen tarjeta de equipo, así que se resuelven aquí. */
+function EmergenciasFuera({ sim }: { sim: Simulacion }) {
+  const { estado } = sim;
+  return emergenciasFuera(estado).map((i) => {
+    const nombre = nombreVoluntario(estado.catalogo, i.voluntarioId);
+    return (
+      <section
+        key={i.id}
+        id={`emergencia-${i.id}`}
+        aria-label={`Emergencia de ${nombre}`}
+        className="tinte-critico flex flex-wrap items-center gap-x-4 gap-y-3 rounded-md border border-critico px-4 py-4"
+      >
+        <Siren aria-hidden size={24} strokeWidth={2.4} className="shrink-0 text-critico-fuerte" />
+        <div className="min-w-0 flex-1 basis-72">
+          <h3 className="font-semibold text-critico-fuerte">
+            Emergencia de {nombre}, a las {formatearHora(i.emergencia!.en)}
+          </h3>
+          <p className="max-w-[70ch] text-[0.9375rem]">
+            {dondeFigura(estado, i)}, pero su emergencia llegó después de registrar su salida con el
+            equipo {i.equipo}. Confirma por radio dónde está. Si sigue dentro, registra su ingreso
+            de nuevo; cuando esté a salvo, resuelve la emergencia.
+          </p>
+        </div>
+        <Boton
+          variante="secundario"
+          onClick={() =>
+            sim.registrar('ERA_EMERGENCIA_RESUELTA', 'control_era', { ingresoId: i.id })
+          }
+        >
+          Resolver emergencia
+        </Boton>
+      </section>
+    );
+  });
+}
+
 export function VistaControlERA({ sim, foco }: { sim: Simulacion; foco?: string }) {
   const { estado, ahora, config } = sim;
   const equipos = useMemo(() => equiposDentro(estado, ahora, config), [estado, ahora, config]);
@@ -328,7 +392,8 @@ export function VistaControlERA({ sim, foco }: { sim: Simulacion; foco?: string 
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
+        <EmergenciasFuera sim={sim} />
         <Seccion
           titulo={`Equipos dentro (${equipos.length})`}
           descripcion={

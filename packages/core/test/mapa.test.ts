@@ -133,7 +133,7 @@ describe('carros, grifos y puntos en el mapa', () => {
       ],
       catalogo,
     );
-    expect(estado.inconsistencias).toHaveLength(2);
+    expect(estado.avisos).toHaveLength(2);
     expect(estado.eventos).toHaveLength(eventosBase().length + 2);
   });
 

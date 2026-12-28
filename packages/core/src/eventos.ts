@@ -20,6 +20,8 @@ import type {
 interface EventoBase<T extends string, P> {
   id: Id;
   tipo: T;
+  /** Versión del formato de `datos`. Ver VERSION_FORMATO. */
+  version: number;
   en: Instante;
   autor: RolUsuario;
   datos: P;
@@ -109,6 +111,34 @@ export type TipoEvento = Evento['tipo'];
 
 export type DatosEvento<T extends TipoEvento> = Extract<Evento, { tipo: T }>['datos'];
 
+/**
+ * Versión vigente del formato de cada tipo de evento. Cuando cambien la forma o el vocabulario de los
+ * datos de un tipo: sube su número, agrega en versiones.ts el traductor desde la versión anterior y
+ * repite ambos en la base de datos. Lo ya guardado no se toca.
+ */
+export const VERSION_FORMATO: Readonly<Record<TipoEvento, number>> = {
+  INCIDENTE_CREADO: 1,
+  FASE_CAMBIADA: 1,
+  MANDO_ASUMIDO: 1,
+  PERIODO_INICIADO: 1,
+  SECTOR_DEFINIDO: 1,
+  UNIDAD_LLEGO: 1,
+  UNIDAD_ESTADO: 2,
+  PERSONAL_LLEGO: 1,
+  PERSONAL_ESTADO: 2,
+  ERA_INGRESO: 1,
+  ERA_REPORTE: 1,
+  ERA_SALIDA: 1,
+  ERA_EMERGENCIA: 1,
+  ERA_EMERGENCIA_RESUELTA: 1,
+  FACTOR_REGISTRADO: 1,
+  FACTOR_RESUELTO: 1,
+  UNIDAD_UBICADA: 1,
+  GRIFO_ESTADO: 1,
+  PUNTO_MARCADO: 2,
+  NOTA: 1,
+};
+
 let contador = 0;
 export function crearId(prefijo: string): Id {
   const cripto = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
@@ -119,7 +149,7 @@ export function crearId(prefijo: string): Id {
   return `${prefijo}_${aleatorio}`;
 }
 
-/** Construye un evento tipado. */
+/** Construye un evento tipado, en el formato vigente. */
 export function evento<T extends TipoEvento>(
   tipo: T,
   en: Instante,
@@ -127,5 +157,8 @@ export function evento<T extends TipoEvento>(
   datos: DatosEvento<T>,
   id: Id = crearId('ev'),
 ): Extract<Evento, { tipo: T }> {
-  return { id, tipo, en, autor, datos } as Extract<Evento, { tipo: T }>;
+  return { id, tipo, version: VERSION_FORMATO[tipo], en, autor, datos } as Extract<
+    Evento,
+    { tipo: T }
+  >;
 }

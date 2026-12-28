@@ -23,7 +23,7 @@ describe('cederControl', () => {
     });
 
     const final = conAcciones([salida]);
-    expect(final.inconsistencias).toEqual([]);
+    expect(final.avisos).toEqual([]);
     expect(final.ingresosERA.find((i) => i.id === ingreso.id)?.salida?.presionBar).toBe(200);
   });
 
@@ -40,7 +40,7 @@ describe('cederControl', () => {
     });
 
     const final = conAcciones([descanso]);
-    expect(final.inconsistencias).toEqual([]);
+    expect(final.avisos).toEqual([]);
     const despues = final.ingresosERA.filter(
       (i) => i.voluntarioId === disponible.voluntarioId && i.ingreso.en > minuto(30),
     );
@@ -66,7 +66,7 @@ describe('cederControl', () => {
     });
 
     const final = conAcciones([llegada]);
-    expect(final.inconsistencias).toEqual([]);
+    expect(final.avisos).toEqual([]);
     expect(final.unidades.filter((u) => u.unidadId === unidad.id)).toHaveLength(1);
   });
 

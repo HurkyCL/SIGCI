@@ -8,6 +8,7 @@ import {
   unidadesEnEscena,
   type EstadoIncidente,
 } from './estado';
+import { situacionPersonal, type SituacionPersonal } from './personal';
 import { minutosEntre } from './tiempo';
 import type { EstadoRecurso, Instante, Mando, PeriodoOperacional, Severidad } from './tipos';
 
@@ -16,7 +17,8 @@ export interface ResumenIncidente {
   mando?: Mando;
   periodo?: PeriodoOperacional;
   personalEnEscena: number;
-  personalPorEstado: Record<EstadoRecurso, number>;
+  /** Personas por situación, incluidas las que ya se retiraron. */
+  personalPorEstado: Record<SituacionPersonal, number>;
   unidadesEnEscena: number;
   unidadesPorEstado: Record<EstadoRecurso, number>;
   bajoERA: number;
@@ -35,8 +37,8 @@ const conteoVacio = (): Record<EstadoRecurso, number> => ({
 });
 
 export function resumir(estado: EstadoIncidente, ahora: Instante): ResumenIncidente {
-  const personalPorEstado = conteoVacio();
-  for (const p of estado.personal) personalPorEstado[p.estado] += 1;
+  const personalPorEstado = { ...conteoVacio(), con_su_unidad: 0 };
+  for (const p of estado.personal) personalPorEstado[situacionPersonal(estado, p)] += 1;
 
   const unidadesPorEstado = conteoVacio();
   for (const u of estado.unidades) unidadesPorEstado[u.estado] += 1;

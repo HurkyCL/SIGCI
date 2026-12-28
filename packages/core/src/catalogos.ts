@@ -1,3 +1,4 @@
+import type { TipoEvento } from './eventos';
 import type {
   CategoriaFactor,
   Cilindro,
@@ -204,6 +205,30 @@ export const ETIQUETA_CATEGORIA_FACTOR: Record<CategoriaFactor, string> = {
   lesionado: 'Lesionado',
   comunicaciones: 'Comunicaciones',
   otro: 'Otro',
+};
+
+/** Cómo se llama cada tipo de registro cuando hay que nombrarlo, por ejemplo en un aviso. */
+export const ETIQUETA_EVENTO: Record<TipoEvento, string> = {
+  INCIDENTE_CREADO: 'Inicio del incidente',
+  FASE_CAMBIADA: 'Cambio de fase',
+  MANDO_ASUMIDO: 'Cambio de mando',
+  PERIODO_INICIADO: 'Periodo operacional',
+  SECTOR_DEFINIDO: 'Sector',
+  UNIDAD_LLEGO: 'Llegada de un carro',
+  UNIDAD_ESTADO: 'Estado de un carro',
+  PERSONAL_LLEGO: 'Llegada de personal',
+  PERSONAL_ESTADO: 'Estado del personal',
+  ERA_INGRESO: 'Ingreso con ERA',
+  ERA_REPORTE: 'Reporte de presión',
+  ERA_SALIDA: 'Salida con ERA',
+  ERA_EMERGENCIA: 'Emergencia de un bombero',
+  ERA_EMERGENCIA_RESUELTA: 'Fin de una emergencia',
+  FACTOR_REGISTRADO: 'Factor',
+  FACTOR_RESUELTO: 'Factor resuelto',
+  UNIDAD_UBICADA: 'Ubicación de un carro',
+  GRIFO_ESTADO: 'Estado de un grifo',
+  PUNTO_MARCADO: 'Punto en el mapa',
+  NOTA: 'Nota',
 };
 
 export const ETIQUETA_ZONA: Record<ZonaSector, string> = {

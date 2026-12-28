@@ -7,6 +7,7 @@ import {
 import { buscarClaveRadial, nombreClave } from './claves';
 import { buscarSector, codigoUnidad, nombreVoluntario, type EstadoIncidente } from './estado';
 import type { Evento } from './eventos';
+import { ETIQUETA_SITUACION, situacionPersonal } from './personal';
 import { formatearHora } from './tiempo';
 import type { TipoPunto } from './tipos';
 
@@ -169,14 +170,18 @@ function describirEventoSinClave(e: Evento, estado: EstadoIncidente): EntradaBit
         categoria: 'recursos',
         titulo: `Llega ${nombreVoluntario(cat, e.datos.voluntarioId)}`,
       };
-    case 'PERSONAL_ESTADO':
+    case 'PERSONAL_ESTADO': {
+      const { voluntarioId } = e.datos;
+      const unidadId = estado.personal.findLast(
+        (p) => p.voluntarioId === voluntarioId && p.llegada <= e.en,
+      )?.unidadId;
+      const situacion = situacionPersonal(estado, { estado: e.datos.estado, unidadId }, e.en);
       return {
         ...base,
         categoria: 'recursos',
-        titulo: `${nombreVoluntario(cat, e.datos.voluntarioId)}: ${ETIQUETA_ESTADO_RECURSO[
-          e.datos.estado
-        ].toLowerCase()}`,
+        titulo: `${nombreVoluntario(cat, voluntarioId)}: ${ETIQUETA_SITUACION[situacion].toLowerCase()}`,
       };
+    }
     case 'ERA_INGRESO':
       return {
         ...base,

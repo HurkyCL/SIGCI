@@ -91,6 +91,16 @@ Lo crítico se informa por persona porque cada vida cuenta por separado. Lo oper
 equipo porque el binomio entra, reporta y sale junto: así el CI no recibe dos alertas por cada
 binomio.
 
+## Descanso
+
+La regla suma los minutos nominales de los cilindros usados (aire libre dividido por 40 L/min, el
+consumo con que se define su duración) desde el último descanso completo. Al llegar a 45 pide
+descansar: se cumple con un cilindro de 45 o de 60, o con dos de 30, como en NFPA 1584.
+
+- El descanso cuenta si dura al menos 20 minutos. Uno más corto no reinicia los conteos.
+- SIGCI avisa, pero no impide volver a entrar: decide el CI.
+- La norma también pide descansar tras 40 minutos de trabajo intenso sin ERA. SIGCI no lo mide.
+
 ## Parámetros configurables
 
 Definidos en [`packages/core/src/config.ts`](../packages/core/src/config.ts):
@@ -102,7 +112,8 @@ Definidos en [`packages/core/src/config.ts`](../packages/core/src/config.ts):
 | Intervalo de reporte                    | 10 min            |
 | Margen antes de "aire excedido"         | 3 min             |
 | Aviso previo al retorno                 | 3 min             |
-| Cilindros seguidos antes de descanso    | 2                 |
+| Minutos de cilindro antes de descanso   | 45 min            |
+| Descanso mínimo para que cuente         | 20 min            |
 | Horas continuas antes de sugerir relevo | 4 h               |
 
 ## Fuentes

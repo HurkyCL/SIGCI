@@ -6,15 +6,10 @@ import { useMemo, useState } from 'react';
 import type { Simulacion } from '@/lib/useSimulacion';
 import { Boton, Entrada, Segmentado, Seccion } from '@/components/ui/controles';
 import { cx } from '@/components/ui/estado';
+import { ETIQUETA_AUTOR } from './autores';
+import { RegistrosPorRevisar } from './RegistrosPorRevisar';
 
 type Filtro = 'todo' | CategoriaBitacora;
-
-const ETIQUETA_AUTOR = {
-  comandante: 'Comandante',
-  control_era: 'Control de ERA',
-  recursos: 'Recursos',
-  sistema: 'Sistema',
-} as const;
 
 /** La clave radial del registro; el significado se lee al pasar el puntero o con lector de pantalla. */
 function ClaveRadial({
@@ -45,10 +40,10 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
   const [nota, setNota] = useState('');
   const entradas = useMemo(() => generarBitacora(sim.estado), [sim.estado]);
   const visibles = entradas.filter((e) => filtro === 'todo' || e.categoria === filtro).reverse();
-  const inconsistencias = sim.estado.inconsistencias;
 
   return (
     <div className="flex flex-col gap-5">
+      <RegistrosPorRevisar avisos={sim.estado.avisos} />
       <Seccion
         titulo="Bitácora"
         descripcion={`${entradas.length} registros. Nada se borra ni se edita: las correcciones se agregan como registros nuevos, con hora y autor. Los ingresos, reportes y salidas de un mismo equipo se muestran juntos, y junto a cada registro aparece su clave radial cuando tiene una.`}
@@ -94,27 +89,6 @@ export function VistaBitacora({ sim }: { sim: Simulacion }) {
           ]}
         />
       </Seccion>
-
-      {inconsistencias.length > 0 ? (
-        <details className="rounded-md border border-linea bg-tarjeta px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-semibold">
-            {inconsistencias.length}{' '}
-            {inconsistencias.length === 1
-              ? 'registro no se pudo aplicar'
-              : 'registros no se pudieron aplicar'}{' '}
-            completo
-          </summary>
-          <p className="mt-2 text-tinta-2">
-            Pasa cuando dos personas registran cosas incompatibles (por ejemplo, una salida que ya
-            se había registrado). El sistema los conserva y los informa en vez de descartarlos.
-          </p>
-          <ul className="mt-2 list-disc pl-5 text-tinta-2">
-            {inconsistencias.slice(-8).map((t, i) => (
-              <li key={i}>{t}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
 
       <ol className="flex flex-col">
         {visibles.slice(0, 200).map((e) => (

@@ -28,7 +28,7 @@ eventos.
 - **Viaje en el tiempo.** `proyectar(..., hasta)` reconstruye el estado en cualquier minuto: así
   funciona la barra de la demo y así se podrán revisar incidentes reales.
 - **Tolerante a conflictos.** Si dos personas registran cosas incompatibles (dos salidas del mismo
-  ingreso), la proyección no se cae: aplica lo que puede y lo informa en `inconsistencias`.
+  ingreso), la proyección no se cae: aplica lo que puede y lo informa en `avisos`.
 
 ## Consecuencias
 
