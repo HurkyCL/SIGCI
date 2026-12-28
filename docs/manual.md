@@ -194,6 +194,9 @@ encargado del control de ERA en el acceso a la zona caliente.
    - _Reporte_: anota la presión que informó por radio. SIGCI recalcula su aire con el consumo real.
    - _Salida_: anota la presión con la que salió.
    - _Emergencia_: declara que está en problemas. Se resuelve con _Resolver emergencia_.
+     Si llega la emergencia de alguien que ya figura fuera, aparece arriba de los equipos y como
+     alerta crítica: su salida pudo registrarse por error. Confirma por radio dónde está. Si sigue
+     dentro, registra su ingreso de nuevo; cuando esté a salvo, resuélvela.
 4. **Registrar ingreso.**
    1. Elige al integrante 1 y anota su presión de ingreso en bar y su cilindro (de 45 o 60
       minutos). En la lista aparece cuántos cilindros seguidos lleva cada persona.
@@ -293,21 +296,22 @@ qué pasó y, si hace falta, registra la corrección: el original no se borra.
 
 ![El panel de alertas en el minuto 58, con la emergencia primero](../apps/web/public/manual/alertas.png)
 
-| Alerta                          | Severidad                                   | Qué hacer                                                |
-| ------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
-| Emergencia de un bombero        | Crítica                                     | Activar el procedimiento de rescate de bomberos          |
-| Aire excedido                   | Crítica                                     | Evaluar activar al equipo de intervención rápida         |
-| En reserva                      | Crítica                                     | Confirmar que el equipo está saliendo                    |
-| Sin Comandante del Incidente    | Crítica                                     | Registrar quién asume el mando                           |
-| Equipo sin reporte              | Atención; crítica al doble del intervalo    | Pedir presión por radio                                  |
-| Equipo debe salir               | Atención                                    | Ordenar la salida                                        |
-| Factor                          | La del factor                               | Revisar el factor en la vista Factores                   |
-| Equipos salen pronto            | Información                                 | Preparar el relevo                                       |
-| Descanso                        | Atención                                    | Enviar a descansar 20 minutos a las personas que nombra  |
-| Relevo                          | Atención                                    | Planificar el relevo de quienes llevan 4 horas continuas |
-| Sin carros de reserva           | Atención                                    | Evaluar pedir refuerzos                                  |
-| Carro en un grifo con problemas | Atención; crítica si el grifo está sin agua | Conectar el carro a otro grifo en el Mapa                |
-| Fin del periodo operacional     | Información; atención si venció             | Preparar o iniciar el siguiente periodo                  |
+| Alerta                           | Severidad                                   | Qué hacer                                                |
+| -------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
+| Emergencia de un bombero         | Crítica                                     | Activar el procedimiento de rescate de bomberos          |
+| Emergencia de quien figura fuera | Crítica                                     | Confirmar por radio dónde está                           |
+| Aire excedido                    | Crítica                                     | Evaluar activar al equipo de intervención rápida         |
+| En reserva                       | Crítica                                     | Confirmar que el equipo está saliendo                    |
+| Sin Comandante del Incidente     | Crítica                                     | Registrar quién asume el mando                           |
+| Equipo sin reporte               | Atención; crítica al doble del intervalo    | Pedir presión por radio                                  |
+| Equipo debe salir                | Atención                                    | Ordenar la salida                                        |
+| Factor                           | La del factor                               | Revisar el factor en la vista Factores                   |
+| Equipos salen pronto             | Información                                 | Preparar el relevo                                       |
+| Descanso                         | Atención                                    | Enviar a descansar 20 minutos a las personas que nombra  |
+| Relevo                           | Atención                                    | Planificar el relevo de quienes llevan 4 horas continuas |
+| Sin carros de reserva            | Atención                                    | Evaluar pedir refuerzos                                  |
+| Carro en un grifo con problemas  | Atención; crítica si el grifo está sin agua | Conectar el carro a otro grifo en el Mapa                |
+| Fin del periodo operacional      | Información; atención si venció             | Preparar o iniciar el siguiente periodo                  |
 
 ## Claves
 

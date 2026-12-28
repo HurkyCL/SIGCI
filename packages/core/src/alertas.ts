@@ -8,6 +8,8 @@ import {
   buscarVoluntario,
   buscarCompania,
   codigoUnidad,
+  dondeFigura,
+  emergenciasFuera,
   etiquetaCompania,
   factoresActivos,
   ingresosAbiertos,
@@ -214,6 +216,19 @@ export function calcularAlertas(
         referencia: ref,
       });
     }
+  }
+
+  // Una emergencia de quien figura fuera también es crítica: puede haber una salida mal registrada.
+  for (const i of emergenciasFuera(estado)) {
+    alertas.push({
+      id: `era_emergencia:${i.id}`,
+      tipo: 'era_emergencia',
+      severidad: 'critica',
+      titulo: `EMERGENCIA: ${etiquetaPersona(estado, i.voluntarioId)}`,
+      detalle: `${dondeFigura(estado, i)}: confirma dónde está. ${i.emergencia!.descripcion}.`,
+      desde: i.emergencia!.en,
+      referencia: { tipo: 'ingreso_era', id: i.id },
+    });
   }
 
   if (proximos.length > 0) {

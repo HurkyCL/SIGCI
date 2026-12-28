@@ -12,6 +12,10 @@ async function abrirDemoEn(page: Page, minuto: number) {
 const pestana = (page: Page, nombre: string) => page.getByRole('tab', { name: nombre });
 const alertas = (page: Page) => page.getByRole('complementary', { name: 'Alertas' });
 
+/** Cuántos píxeles de la página quedan fuera del ancho de la pantalla. */
+const sobraAncho = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
 test('la página de inicio lleva a la demo @celular', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -234,6 +238,42 @@ test('quien vuelve antes de completar el descanso queda avisado, pero puede entr
   await expect(page.getByRole('heading', { name: 'Equipos dentro (4)' })).toBeVisible();
 });
 
+test('la emergencia de quien figura fuera es crítica hasta que se resuelve @celular', async ({
+  page,
+}) => {
+  await abrirDemoEn(page, 96);
+  await pestana(page, 'Control de ERA').click();
+  const irA = (m: number) => page.getByLabel('Avance de la simulación').fill(String(m));
+  const integrantes = page.locator('[id^="equipo-"]').getByRole('listitem');
+  const nombre = (await integrantes.first().locator('span').first().innerText())
+    .replace(/\s*(\d+ª|Comandancia)$/, '')
+    .trim();
+  const bombero = integrantes.filter({ hasText: nombre });
+
+  // Declara la emergencia a los 96 minutos y alguien registra por error su salida a los 95.
+  await bombero.getByRole('button', { name: 'Emergencia', exact: true }).click();
+  await irA(95);
+  await bombero.getByRole('button', { name: 'Salida', exact: true }).click();
+  await page.getByPlaceholder('bar').fill('150');
+  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await irA(97);
+
+  const alerta = alertas(page).getByRole('listitem').first();
+  await expect(alerta).toContainText(`EMERGENCIA: ${nombre}`);
+  await expect(alerta).toContainText('Figura fuera desde las 16:15: confirma dónde está');
+
+  await pestana(page, 'Tablero').click();
+  await alerta.getByRole('button').click();
+  const aviso = page.getByRole('region', { name: `Emergencia de ${nombre}` });
+  await expect(aviso).toBeInViewport();
+  // Con un registro por revisar, la pestaña Bitácora lleva un contador.
+  expect(await sobraAncho(page)).toBe(0);
+  await aviso.getByRole('button', { name: 'Resolver emergencia' }).click();
+  await expect(aviso).toHaveCount(0);
+  const criticas = alertas(page).getByRole('listitem').filter({ hasText: 'EMERGENCIA' });
+  await expect(criticas).toHaveCount(0);
+});
+
 test('dos salidas del mismo bombero quedan a la vista como registro por revisar', async ({
   page,
 }) => {
@@ -263,10 +303,7 @@ test('ninguna vista obliga a desplazarse hacia el lado en un celular @celular', 
   await abrirDemoEn(page, 61);
   for (const vista of await page.getByRole('tab').all()) {
     await vista.click();
-    const sobra = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(sobra, await vista.innerText()).toBe(0);
+    expect(await sobraAncho(page), await vista.innerText()).toBe(0);
   }
 });
 

@@ -321,8 +321,13 @@ function aplicar(estado: EstadoIncidente, e: Evento): void {
       return;
     }
     case 'ERA_EMERGENCIA': {
-      const i = ingresoAbierto(estado, e.datos.ingresoId);
-      if (!i) return porRevisar(sinIngresoAbierto(estado, e.datos.ingresoId));
+      const i =
+        ingresoAbierto(estado, e.datos.ingresoId) ??
+        estado.ingresosERA.find((x) => x.id === e.datos.ingresoId);
+      // Si figura fuera, no calza y se avisa, pero la emergencia vale igual: la salida pudo
+      // registrarse por error y nadie puede quedar en peligro sin que el tablero lo muestre.
+      if (!i || i.salida) porRevisar(sinIngresoAbierto(estado, e.datos.ingresoId));
+      if (!i) return;
       i.emergencia = { en: e.en, descripcion: e.datos.descripcion };
       return;
     }
@@ -366,6 +371,18 @@ export const periodoVigente = (
 
 export const ingresosAbiertos = (estado: EstadoIncidente): IngresoERA[] =>
   estado.ingresosERA.filter((i) => i.salida === undefined);
+
+/** Emergencias sin resolver de quien ya figura fuera: se registraron después de su salida. */
+export const emergenciasFuera = (estado: EstadoIncidente): IngresoERA[] =>
+  estado.ingresosERA.filter((i) => i.salida && i.emergencia && !i.emergencia.resueltaEn);
+
+/** Dónde figura una persona según los registros, que pueden estar equivocados. */
+export function dondeFigura(estado: EstadoIncidente, i: IngresoERA): string {
+  // Un ingreso abierto se encuentra a sí mismo: si no hay ninguno, este ya tiene salida.
+  const dentro = ingresosAbiertos(estado).find((x) => x.voluntarioId === i.voluntarioId);
+  if (dentro) return `Figura dentro con el equipo ${dentro.equipo}`;
+  return `Figura fuera desde las ${formatearHora(i.salida!.en)}`;
+}
 
 export const personalEnEscena = (estado: EstadoIncidente): PersonalEnIncidente[] =>
   estado.personal.filter((p) => p.estado !== 'retirado');

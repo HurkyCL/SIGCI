@@ -15,6 +15,8 @@ Reglas más cercanas al terreno y una base más firme antes de conectar la base 
   «En espera» queda para quienes están en el Área de Espera.
 - **Registros por revisar**: la Bitácora y el informe impreso muestran los registros que no calzan,
   como una segunda salida de la misma persona, y dicen por qué.
+- **Emergencia de quien figura fuera**: si llega después de registrar su salida, es una alerta
+  crítica que pide confirmar dónde está, y sigue hasta que alguien la resuelve.
 - **Si una vista falla**, las alertas y las demás vistas siguen funcionando.
 - **Demo** con tres carros de relevo (B-10, Q-2 y RX-7) y una persona que vuelve de su descanso antes
   de tiempo en el minuto 101 (855 eventos).
@@ -32,7 +34,7 @@ Reglas más cercanas al terreno y una base más firme antes de conectar la base 
   [ADR 0006](docs/adr/0006-version-en-los-eventos.md).
 - Los datos de cada evento se validan en el núcleo y en la base de datos.
   [ADR 0007](docs/adr/0007-validar-al-leer.md).
-- 116 pruebas del núcleo, 69 del simulador y de la base de datos, y 29 de punta a punta. Las ramas
+- 119 pruebas del núcleo, 69 del simulador y de la base de datos, y 31 de punta a punta. Las ramas
   probadas suben de 63 % a 98 % en las alertas y de 65 % a 98 % en el estado.
 
 ## v0.2.0 (2026-12-20): el mapa táctico

@@ -133,11 +133,11 @@ export function TableroDemo() {
       const ingreso = sim.estado.ingresosERA.find((i) => i.id === ref.id);
       if (!ingreso) return;
       setVista('era');
-      setFoco(ingreso.equipo);
+      // Quien ya figura fuera no está en la tarjeta de su equipo.
+      setFoco(ingreso.salida ? undefined : ingreso.equipo);
+      const destino = ingreso.salida ? `emergencia-${ingreso.id}` : `equipo-${ingreso.equipo}`;
       window.requestAnimationFrame(() =>
-        document
-          .getElementById(`equipo-${ingreso.equipo}`)
-          ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+        document.getElementById(destino)?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
       );
     } else if (ref?.tipo === 'grifo') {
       setVista('mapa');

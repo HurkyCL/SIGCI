@@ -8,6 +8,8 @@ import {
   buscarVoluntario,
   consumoObservadoLmin,
   crearId,
+  dondeFigura,
+  emergenciasFuera,
   etiquetaCompania,
   evaluarDescanso,
   formatearDuracion,
@@ -18,7 +20,7 @@ import {
   personalEnEscena,
   type Cilindro,
 } from '@sigci/core';
-import { TriangleAlert } from 'lucide-react';
+import { Siren, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { equiposDentro, type MiembroEvaluado } from '@/lib/equipos';
 import type { Simulacion } from '@/lib/useSimulacion';
@@ -344,6 +346,42 @@ function FormularioIngreso({ sim }: { sim: Simulacion }) {
 /** El campo ya se llama "Cilindro": la opción muestra solo lo que distingue a cada uno. */
 const opcionCilindro = (c: Cilindro) => (c.corto ?? c.nombre).replace(/^Cilindro (de )?/, '');
 
+/** Emergencias de quien ya figura fuera. No tienen tarjeta de equipo, así que se resuelven aquí. */
+function EmergenciasFuera({ sim }: { sim: Simulacion }) {
+  const { estado } = sim;
+  return emergenciasFuera(estado).map((i) => {
+    const nombre = nombreVoluntario(estado.catalogo, i.voluntarioId);
+    return (
+      <section
+        key={i.id}
+        id={`emergencia-${i.id}`}
+        aria-label={`Emergencia de ${nombre}`}
+        className="tinte-critico flex flex-wrap items-center gap-x-4 gap-y-3 rounded-md border border-critico px-4 py-4"
+      >
+        <Siren aria-hidden size={24} strokeWidth={2.4} className="shrink-0 text-critico-fuerte" />
+        <div className="min-w-0 flex-1 basis-72">
+          <h3 className="font-semibold text-critico-fuerte">
+            Emergencia de {nombre}, a las {formatearHora(i.emergencia!.en)}
+          </h3>
+          <p className="max-w-[70ch] text-[0.9375rem]">
+            {dondeFigura(estado, i)}, pero su emergencia llegó después de registrar su salida con el
+            equipo {i.equipo}. Confirma por radio dónde está. Si sigue dentro, registra su ingreso
+            de nuevo; cuando esté a salvo, resuelve la emergencia.
+          </p>
+        </div>
+        <Boton
+          variante="secundario"
+          onClick={() =>
+            sim.registrar('ERA_EMERGENCIA_RESUELTA', 'control_era', { ingresoId: i.id })
+          }
+        >
+          Resolver emergencia
+        </Boton>
+      </section>
+    );
+  });
+}
+
 export function VistaControlERA({ sim, foco }: { sim: Simulacion; foco?: string }) {
   const { estado, ahora, config } = sim;
   const equipos = useMemo(() => equiposDentro(estado, ahora, config), [estado, ahora, config]);
@@ -355,6 +393,7 @@ export function VistaControlERA({ sim, foco }: { sim: Simulacion; foco?: string 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-6">
+        <EmergenciasFuera sim={sim} />
         <Seccion
           titulo={`Equipos dentro (${equipos.length})`}
           descripcion={

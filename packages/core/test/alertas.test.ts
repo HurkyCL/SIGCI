@@ -155,6 +155,41 @@ describe('alertas de aire', () => {
     expect(alertaEn(40, 'era_retorno', ...eventos)).toBeUndefined();
   });
 
+  describe('emergencia de quien ya figura fuera', () => {
+    const salida = (id: string, m: number) =>
+      evento('ERA_SALIDA', min(m), 'control_era', { ingresoId: id, presionBar: 150 });
+    const tardia = [ingreso('i1', 'v2', min(10)), salida('i1', 20), emergencia('i1', 22)];
+    const resuelta = evento('ERA_EMERGENCIA_RESUELTA', min(30), 'control_era', { ingresoId: 'i1' });
+
+    it('es crítica, va primero y pide confirmar dónde está', () => {
+      const estado = proyectar([...eventosBase(), ...tardia], catalogo);
+      expect(calcularAlertas(estado, min(25))[0]).toMatchObject({
+        tipo: 'era_emergencia',
+        severidad: 'critica',
+        titulo: 'EMERGENCIA: Luis Soto (1ª)',
+        detalle: 'Figura fuera desde las 14:20: confirma dónde está. Desorientado.',
+        desde: min(22),
+        referencia: { tipo: 'ingreso_era', id: 'i1' },
+      });
+      expect(estado.avisos).toHaveLength(1);
+    });
+
+    it('sigue hasta que alguien la resuelve, aunque se corrija el ingreso y vuelva a salir', () => {
+      const corregido = [...tardia, ingreso('i2', 'v2', min(24))];
+      expect(alertaEn(25, 'era_emergencia', ...corregido)?.detalle).toContain(
+        'Figura dentro con el equipo E-1: confirma dónde está.',
+      );
+      expect(alertaEn(29, 'era_emergencia', ...corregido, salida('i2', 28))).toBeDefined();
+      expect(alertaEn(31, 'era_emergencia', ...tardia, resuelta)).toBeUndefined();
+    });
+
+    it('una emergencia anterior a la salida termina con ella, como siempre', () => {
+      const eventos = [ingreso('i1', 'v2', min(10)), emergencia('i1', 15), salida('i1', 20)];
+      expect(alertaEn(19, 'era_emergencia', ...eventos.slice(0, 2))).toBeDefined();
+      expect(alertaEn(21, 'era_emergencia', ...eventos)).toBeUndefined();
+    });
+  });
+
   it('quien no sale pasa de la reserva al aire excedido', () => {
     const i = ingreso('i1', 'v2', min(10));
     expect(alertaEn(53, 'era_reserva', i)?.titulo).toBe('Luis Soto (1ª) en reserva de aire');
