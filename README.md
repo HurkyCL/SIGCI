@@ -114,6 +114,7 @@ Para regenerar `supabase/seed.sql` desde el simulador: `pnpm --filter @sigci/sim
 - [x] Dominio con control de ERA, recursos, factores, mando y bitácora
 - [x] Simulador de un incidente de 6 horas y demo interactiva
 - [x] Esquema Postgres + PostGIS con seguridad por rol, probado en CI
+- [x] Descanso según el cilindro, personal con su unidad y registros por revisar
 - [ ] Supabase: autenticación por rol y tiempo real entre tablets
 - [x] Mapa táctico con sectores dibujados, carros, grifos con su estado y puntos clave
 - [ ] Mapa real de fondo (OpenStreetMap) e importación de los grifos del Cuerpo
